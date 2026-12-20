@@ -113,4 +113,17 @@ ImageF *spectre_log(const ImageC *spec);
  */
 TdiStatus energie_par_rayon(const ImageC *spec, double *profil, int nb);
 
+/* ---- Filtrage frequentiel ---- */
+
+/*
+ * masque_passe_bas_ideal : masque centre (frequence zero en (largeur/2, hauteur/2)) valant 1 pour les pixels situes a
+ * une distance <= d0 du centre (basses frequences conservees), 0 ailleurs.
+ * largeur, hauteur : dimensions du masque (celles du spectre a filtrer) ; d0 : rayon de coupure, >= 0.
+ * Retour : masque flottant (a liberer avec imagef_liberer), ou NULL si arguments invalides.
+ */
+ImageF *masque_passe_bas_ideal(int largeur, int hauteur, double d0);
+
+/* masque_passe_haut_ideal : complement du precedent : 0 a distance <= d0 du centre, 1 ailleurs (hautes frequences). */
+ImageF *masque_passe_haut_ideal(int largeur, int hauteur, double d0);
+
 #endif /* LOT4_H */
