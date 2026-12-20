@@ -24,7 +24,9 @@ git commit -m "lotN: ajoute <fonction>"
 git push
 ```
 
-C'est tout : ne poussez jamais sur `main` ni sur la branche d'un autre.
+Quand votre lot est terminé et poussé, ouvrez **une pull request** vers `main` : sur GitHub, cliquez sur le bandeau jaune « Compare & pull request » (ou onglet Pull requests > New pull request), base : `main`, compare : votre branche, titre `lotN: ...`, description : fonctions livrées + commandes `make` et `make test`, puis « Create pull request ». Ne la fusionnez pas vous-même : la responsable d'intégration s'en charge.
+
+Ne poussez jamais sur `main` ni sur la branche d'un autre.
 
 **Aucune IA ne doit apparaître comme contributeur** : pas de ligne `Co-Authored-By` ni « Generated with … » dans vos commits. Si votre outil d'IA en ajoute, demandez-lui de se retirer.
 
