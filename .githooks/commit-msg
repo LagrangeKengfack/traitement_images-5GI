@@ -1,0 +1,16 @@
+#!/bin/sh
+# Refuse un commit qui ajoute une IA comme co-auteur ou une mention "généré par une IA".
+# Activation (une fois par poste) : git config core.hooksPath .githooks
+MSG="$1"
+IA='claude|anthropic|copilot|openai|chatgpt|gpt-|gemini|cursor|codeium|devin|aider'
+
+if grep -iE "^[[:space:]]*co-authored-by:.*($IA)" "$MSG" >/dev/null 2>&1 \
+   || grep -iE "(generated|created|written|made)[[:space:]]+(with|by)[^\n]*($IA)" "$MSG" >/dev/null 2>&1 \
+   || grep -F "🤖" "$MSG" >/dev/null 2>&1; then
+    echo "ERREUR : le message de commit mentionne une IA comme co-auteur ou comme générateur." >&2
+    echo "Les commits ne doivent porter que le nom du membre. Retirez la ligne" >&2
+    echo "« Co-Authored-By: ... » / « Generated with ... » puis recommencez." >&2
+    echo "Si vous utilisez une IA, demandez-lui de se retirer comme contributeur." >&2
+    exit 1
+fi
+exit 0

@@ -1,0 +1,26 @@
+#!/bin/sh
+# Refuse les pushes hors de sa propre branche (mN/prenom).
+# Seule la responsable d'integration peut pousser sur main :
+#   git config tdi.responsable true     (a faire une fois sur son poste)
+# Activation : git config core.hooksPath .githooks
+ZERO=0000000000000000000000000000000000000000
+while read local_ref local_sha remote_ref remote_sha; do
+    branche="${remote_ref#refs/heads/}"
+    if [ "$local_sha" = "$ZERO" ]; then
+        echo "ERREUR : la suppression de la branche '$branche' sur GitHub est interdite." >&2
+        exit 1
+    fi
+    if [ "$branche" = "main" ]; then
+        if [ "$(git config --get tdi.responsable)" != "true" ]; then
+            echo "ERREUR : seule la responsable d'integration pousse sur main." >&2
+            echo "Poussez sur votre branche : git push origin mN/prenom" >&2
+            exit 1
+        fi
+    else
+        case "$branche" in
+            m[1-5]/*) ;;
+            *) echo "ERREUR : branche '$branche' non autorisee (attendu : mN/prenom)." >&2; exit 1 ;;
+        esac
+    fi
+done
+exit 0

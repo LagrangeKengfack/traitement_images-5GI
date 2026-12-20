@@ -1,0 +1,22 @@
+# Fichiers compilés : ne jamais les ajouter au dépôt
+build/
+*.o
+*.a
+*.out
+*.exe
+
+# Images produites par les tests (les images d'exemple vont dans images/)
+*.tmp.pgm
+*.tmp.ppm
+
+# Éditeurs
+.vscode/
+.idea/
+*~
+
+# CLion / CMake
+cmake-build-*/
+
+# Document de repartition : reste sur le poste de la responsable, non suivi
+Repartition_TDI_Groupe2.pdf
+repartition.md
