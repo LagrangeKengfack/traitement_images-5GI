@@ -1,4 +1,4 @@
-# Traitement d'images — Groupe 2 (ENSPY · 5GI · 2026–2027)
+# Traitement d'images (ENSPY · 5GI · 2026–2027)
 
 Implémentation en **C** des fonctions du cours de traitement d'images (122 fonctions, uniquement celles du cours), par un groupe de 5 membres. Chaque membre code son lot, le teste et le pousse sur **sa** branche. La responsable d'intégration fusionne ensuite dans `main`.
 
