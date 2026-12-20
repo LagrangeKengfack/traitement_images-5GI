@@ -32,9 +32,93 @@ static void test_masque_passe_haut(void)
     imagef_liberer(m);
 }
 
+static double alea(void)
+{
+    static unsigned long s = 987UL;
+    s = (s * 1103515245UL + 12345UL) & 0x7fffffffUL;
+    return (double)s / (double)0x7fffffffUL;
+}
+
+static void test_filtrer_masque_identite(void)
+{
+    ImageF *img = imagef_creer(8, 8);
+    for (int i = 0; i < 64; i++) img->data[i] = (int)(alea() * 255);
+    ImageF *tout = masque_passe_bas_ideal(8, 8, 100.0);   /* tout est conserve */
+    ImageF *r = filtrer_frequentiel(img, tout);
+    CHECK(r != NULL);
+    for (int i = 0; i < 64; i++) CHECK_NEAR(r->data[i], img->data[i], 1e-8);
+    imagef_liberer(r);
+    imagef_liberer(tout);
+    imagef_liberer(img);
+}
+
+static void test_filtrer_passe_bas_donne_la_moyenne(void)
+{
+    /* Passe-bas qui ne garde que la composante continue : image constante egale a la moyenne. */
+    ImageF *img = imagef_creer(8, 8);
+    double somme = 0;
+    for (int i = 0; i < 64; i++) { img->data[i] = (int)(alea() * 255); somme += img->data[i]; }
+    ImageF *m = masque_passe_bas_ideal(8, 8, 0.0);
+    ImageF *r = filtrer_frequentiel(img, m);
+    CHECK(r != NULL);
+    for (int i = 0; i < 64; i++) CHECK_NEAR(r->data[i], somme / 64.0, 1e-8);
+    imagef_liberer(r);
+    imagef_liberer(m);
+    imagef_liberer(img);
+}
+
+static void test_filtrer_passe_haut_supprime_le_fond(void)
+{
+    ImageF *img = imagef_creer(8, 8);
+    for (int i = 0; i < 64; i++) img->data[i] = 100;      /* image constante : aucune haute frequence */
+    ImageF *m = masque_passe_haut_ideal(8, 8, 1.0);
+    ImageF *r = filtrer_frequentiel(img, m);
+    CHECK(r != NULL);
+    for (int i = 0; i < 64; i++) CHECK_NEAR(r->data[i], 0, 1e-8);
+    imagef_liberer(r);
+    imagef_liberer(m);
+    imagef_liberer(img);
+}
+
+static void test_filtrer_erreurs(void)
+{
+    ImageF *a = imagef_creer(8, 8), *b = imagef_creer(8, 4), *c = imagef_creer(6, 6);
+    CHECK(filtrer_frequentiel(a, b) == NULL);    /* tailles differentes */
+    CHECK(filtrer_frequentiel(c, c) == NULL);    /* pas des puissances de 2 */
+    CHECK(filtrer_frequentiel(NULL, a) == NULL);
+    imagef_liberer(a); imagef_liberer(b); imagef_liberer(c);
+}
+
+static void test_rehaussement_frequentiel(void)
+{
+    /* Passe-haut qui retire seulement la moyenne : resultat = img + (img - moyenne) = 2 img - moyenne. */
+    ImageF *img = imagef_creer(8, 8);
+    double somme = 0;
+    for (int i = 0; i < 64; i++) { img->data[i] = 100 + (int)(alea() * 20); somme += img->data[i]; }
+    ImageF *m = masque_passe_haut_ideal(8, 8, 0.0);
+    ImageF *r = rehaussement_frequentiel(img, m, 1.0);
+    CHECK(r != NULL);
+    for (int i = 0; i < 64; i++) CHECK_NEAR(r->data[i], 2 * img->data[i] - somme / 64.0, 1e-8);
+    imagef_liberer(r);
+
+    /* Ecretage a [0, 255]. */
+    for (int i = 0; i < 64; i++) img->data[i] = (i % 2) ? 250 : 5;
+    r = rehaussement_frequentiel(img, m, 5.0);
+    CHECK(r != NULL);
+    for (int i = 0; i < 64; i++) CHECK(r->data[i] >= 0.0 && r->data[i] <= 255.0);
+    imagef_liberer(r);
+    imagef_liberer(m);
+    imagef_liberer(img);
+}
+
 int main(void)
 {
     test_masque_passe_bas();
     test_masque_passe_haut();
+    test_filtrer_masque_identite();
+    test_filtrer_passe_bas_donne_la_moyenne();
+    test_filtrer_passe_haut_supprime_le_fond();
+    test_filtrer_erreurs();
+    test_rehaussement_frequentiel();
     return TDI_BILAN();
 }

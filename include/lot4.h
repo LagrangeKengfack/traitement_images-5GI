@@ -126,4 +126,21 @@ ImageF *masque_passe_bas_ideal(int largeur, int hauteur, double d0);
 /* masque_passe_haut_ideal : complement du precedent : 0 a distance <= d0 du centre, 1 ailleurs (hautes frequences). */
 ImageF *masque_passe_haut_ideal(int largeur, int hauteur, double d0);
 
+/*
+ * filtrer_frequentiel : filtrage dans le domaine frequentiel : FFT, centrage, multiplication par le masque,
+ * decentrage, FFT inverse (le filtrage spectral est une multiplication, contrairement a la convolution spatiale).
+ * img    : image dont la largeur et la hauteur sont des puissances de 2 (voir pad_puissance_de_2).
+ * masque : masque CENTRE de meme taille que img (voir masque_passe_bas_ideal, masque_passe_haut_ideal).
+ * Retour : image filtree, meme taille, valeurs non bornees (a liberer avec imagef_liberer), ou NULL en cas d'erreur.
+ */
+ImageF *filtrer_frequentiel(const ImageF *img, const ImageF *masque);
+
+/*
+ * rehaussement_frequentiel : rehaussement de contraste = image originale + gain * image filtree passe-haut, resultat
+ * ecrete a [0, 255]. Avec gain = 1 : image originale + image passe-haut, comme dans le cours.
+ * img, masque_passe_haut : comme pour filtrer_frequentiel (le masque doit etre un passe-haut).
+ * Retour : image rehaussee (a liberer avec imagef_liberer), ou NULL en cas d'erreur.
+ */
+ImageF *rehaussement_frequentiel(const ImageF *img, const ImageF *masque_passe_haut, double gain);
+
 #endif /* LOT4_H */
