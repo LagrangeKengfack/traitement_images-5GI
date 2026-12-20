@@ -65,3 +65,62 @@ TdiStatus ifft1d(double *re, double *im, int n)
     }
     return TDI_OK;
 }
+
+ImageC *imagec_creer(int largeur, int hauteur)
+{
+    if (largeur <= 0 || hauteur <= 0)
+        return NULL;
+    ImageC *img = malloc(sizeof *img);
+    if (!img)
+        return NULL;
+    size_t n = (size_t)largeur * (size_t)hauteur;
+    img->largeur = largeur;
+    img->hauteur = hauteur;
+    img->re = calloc(n, sizeof *img->re);
+    img->im = calloc(n, sizeof *img->im);
+    if (!img->re || !img->im) {
+        free(img->re);
+        free(img->im);
+        free(img);
+        return NULL;
+    }
+    return img;
+}
+
+void imagec_liberer(ImageC *img)
+{
+    if (!img)
+        return;
+    free(img->re);
+    free(img->im);
+    free(img);
+}
+
+/* Plus petite puissance de 2 >= n (0 si depassement). */
+static int puissance_de_2_superieure(int n)
+{
+    int p = 1;
+    while (p < n) {
+        if (p > (1 << 29))
+            return 0;
+        p <<= 1;
+    }
+    return p;
+}
+
+ImageF *pad_puissance_de_2(const ImageF *img)
+{
+    if (!img || !img->data)
+        return NULL;
+    int w = puissance_de_2_superieure(img->largeur);
+    int h = puissance_de_2_superieure(img->hauteur);
+    if (w == 0 || h == 0)
+        return NULL;
+    ImageF *out = imagef_creer(w, h);
+    if (!out)
+        return NULL;
+    for (int y = 0; y < img->hauteur; y++)
+        for (int x = 0; x < img->largeur; x++)
+            out->data[y * w + x] = img->data[y * img->largeur + x];
+    return out;
+}

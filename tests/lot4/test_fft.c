@@ -57,11 +57,47 @@ static void test_fft1d_erreurs(void)
     CHECK(ifft1d(re, im, 3) == TDI_ERR_DIM);
 }
 
+static void test_imagec(void)
+{
+    ImageC *c = imagec_creer(3, 2);
+    CHECK(c != NULL);
+    CHECK(c->largeur == 3 && c->hauteur == 2);
+    CHECK_NEAR(c->re[5], 0, 0);
+    CHECK_NEAR(c->im[5], 0, 0);
+    imagec_liberer(c);
+    CHECK(imagec_creer(0, 4) == NULL);
+    imagec_liberer(NULL);   /* ne doit pas planter */
+}
+
+static void test_pad_puissance_de_2(void)
+{
+    ImageF *a = imagef_creer(5, 3);
+    for (int i = 0; i < 15; i++) a->data[i] = i + 1;
+    ImageF *p = pad_puissance_de_2(a);
+    CHECK(p != NULL);
+    CHECK(p->largeur == 8 && p->hauteur == 4);
+    CHECK_NEAR(p->data[0 * 8 + 0], 1, 0);     /* l'original est en haut a gauche */
+    CHECK_NEAR(p->data[2 * 8 + 4], 15, 0);
+    CHECK_NEAR(p->data[0 * 8 + 5], 0, 0);     /* le reste est a zero */
+    CHECK_NEAR(p->data[3 * 8 + 0], 0, 0);
+    imagef_liberer(p);
+    imagef_liberer(a);
+
+    ImageF *b = imagef_creer(16, 4);          /* deja en puissances de 2 : meme taille */
+    ImageF *q = pad_puissance_de_2(b);
+    CHECK(q != NULL && q->largeur == 16 && q->hauteur == 4);
+    imagef_liberer(q);
+    imagef_liberer(b);
+    CHECK(pad_puissance_de_2(NULL) == NULL);
+}
+
 int main(void)
 {
     test_fft1d_valeurs_connues();
     test_fft1d_impulsion();
     test_ifft1d_aller_retour();
     test_fft1d_erreurs();
+    test_imagec();
+    test_pad_puissance_de_2();
     return TDI_BILAN();
 }

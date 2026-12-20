@@ -28,4 +28,28 @@ TdiStatus fft1d(double *re, double *im, int n);
  */
 TdiStatus ifft1d(double *re, double *im, int n);
 
+/* ---- Image complexe (resultat d'une FFT 2D) ---- */
+
+/*
+ * ImageC : image a valeurs complexes, 1 canal.
+ * Pixel (x, y) : re[y * largeur + x] et im[y * largeur + x].
+ */
+typedef struct {
+    int     largeur;
+    int     hauteur;
+    double *re;
+    double *im;
+} ImageC;
+
+/* Allocation (initialisee a 0). Retourne NULL si dimensions <= 0 ou memoire insuffisante. */
+ImageC *imagec_creer(int largeur, int hauteur);
+void    imagec_liberer(ImageC *img);
+
+/*
+ * pad_puissance_de_2 : complete l'image avec des zeros (a droite et en bas) pour que la largeur et la
+ * hauteur soient des puissances de 2, comme le demande la FFT. L'image d'origine est copiee en haut a gauche.
+ * Retour : nouvelle image (a liberer avec imagef_liberer), ou NULL en cas d'erreur.
+ */
+ImageF *pad_puissance_de_2(const ImageF *img);
+
 #endif /* LOT4_H */
