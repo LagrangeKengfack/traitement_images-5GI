@@ -97,4 +97,20 @@ ImageF *module(const ImageC *spec);
  */
 ImageF *phase(const ImageC *spec);
 
+/*
+ * spectre_log : spectre rehausse pour l'affichage, log(1 + |F(u,v)|).
+ * Retour : image flottante de meme taille (a liberer avec imagef_liberer), ou NULL en cas d'erreur.
+ */
+ImageF *spectre_log(const ImageC *spec);
+
+/*
+ * energie_par_rayon : part de l'energie du spectre (somme de |F|^2) contenue dans le disque de rayon r centre sur la
+ * frequence zero, pour r = 0, 1, ..., nb - 1. Permet de retrouver les bandes de frequences "90 %, 95 %, 99 %...".
+ * spec   : spectre CENTRE (apres fftshift).
+ * profil : tableau de nb valeurs, rempli avec la fraction cumulee d'energie dans [0, 1] (croissante en r).
+ * nb     : nombre de rayons demandes (> 0).
+ * Retour : TDI_OK, ou TDI_ERR_ARG (pointeur NULL, nb <= 0), ou TDI_ERR_MEM. Si l'energie totale est nulle, profil = 0.
+ */
+TdiStatus energie_par_rayon(const ImageC *spec, double *profil, int nb);
+
 #endif /* LOT4_H */
