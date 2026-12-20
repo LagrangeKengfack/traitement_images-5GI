@@ -7,7 +7,7 @@ Votre lot et la liste de vos fonctions sont dans le document de répartition env
 ## Démarrage (une seule fois par poste)
 
 ```
-git clone <URL-du-depot>
+git clone https://github.com/LagrangeKengfack/traitement_images-5GI.git
 cd traitement_images-5GI
 git config core.hooksPath .githooks     # active les garde-fous (commits sans mention d'IA, push sur sa branche seulement)
 git config user.name "Votre Nom"
