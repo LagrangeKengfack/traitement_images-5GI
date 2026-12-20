@@ -1,0 +1,96 @@
+#include "lot4.h"
+#include "tdi_test.h"
+
+/* Image binaire w x h, initialisee a 0. */
+static Image *vide(int w, int h) { return image_creer(w, h, 1); }
+
+/* Dessine un bloc de pixels objet (255) : colonnes x0..x1, lignes y0..y1. */
+static void bloc(Image *img, int x0, int y0, int x1, int y1)
+{
+    for (int y = y0; y <= y1; y++)
+        for (int x = x0; x <= x1; x++)
+            img->data[y * img->largeur + x] = 255;
+}
+
+static int compte(const Image *img)
+{
+    int n = 0;
+    for (int i = 0; i < img->largeur * img->hauteur; i++)
+        if (img->data[i] > 0) n++;
+    return n;
+}
+
+static int px(const Image *img, int x, int y) { return img->data[y * img->largeur + x]; }
+
+static void test_element_structurant(void)
+{
+    Image *c = element_structurant(ELEM_CROIX, 1);
+    CHECK(c != NULL && c->largeur == 3 && c->hauteur == 3 && c->canaux == 1);
+    CHECK(compte(c) == 5);                      /* croix : centre + 4 voisins */
+    CHECK(px(c, 0, 0) == 0 && px(c, 1, 0) == 255 && px(c, 1, 1) == 255);
+    image_liberer(c);
+
+    Image *k = element_structurant(ELEM_CARRE, 1);
+    CHECK(k != NULL && compte(k) == 9);
+    image_liberer(k);
+
+    Image *g = element_structurant(ELEM_CROIX, 2);
+    CHECK(g != NULL && g->largeur == 5 && compte(g) == 13);   /* losange D4 <= 2 */
+    image_liberer(g);
+
+    Image *u = element_structurant(ELEM_CARRE, 0);
+    CHECK(u != NULL && u->largeur == 1 && compte(u) == 1);
+    image_liberer(u);
+
+    CHECK(element_structurant(ELEM_CARRE, -1) == NULL);
+}
+
+static void test_erosion(void)
+{
+    Image *img = vide(7, 7);
+    bloc(img, 2, 2, 4, 4);                      /* bloc 3x3 */
+    Image *k = element_structurant(ELEM_CARRE, 1);
+    Image *e = erosion(img, k, BORD_ZERO);
+    CHECK(e != NULL);
+    CHECK(compte(e) == 1 && px(e, 3, 3) == 255);    /* il ne reste que le centre */
+    image_liberer(e);
+
+    Image *c = element_structurant(ELEM_CROIX, 1);
+    e = erosion(img, c, BORD_ZERO);
+    CHECK(e != NULL && compte(e) == 1 && px(e, 3, 3) == 255);
+    image_liberer(e);
+    image_liberer(c);
+    image_liberer(k);
+    image_liberer(img);
+}
+
+static void test_erosion_bords(void)
+{
+    Image *img = vide(3, 3);
+    bloc(img, 0, 0, 2, 2);                      /* image entierement objet */
+    Image *k = element_structurant(ELEM_CARRE, 1);
+    Image *e0 = erosion(img, k, BORD_ZERO);     /* hors image = fond : seul le centre survit */
+    Image *er = erosion(img, k, BORD_REPLIQUE); /* bord replique : rien ne change */
+    Image *em = erosion(img, k, BORD_MIROIR);
+    CHECK(e0 != NULL && compte(e0) == 1);
+    CHECK(er != NULL && compte(er) == 9);
+    CHECK(em != NULL && compte(em) == 9);
+    image_liberer(e0); image_liberer(er); image_liberer(em);
+
+    Image *rgb = image_creer(3, 3, 3);          /* image couleur : refusee */
+    CHECK(erosion(rgb, k, BORD_ZERO) == NULL);
+    Image *pair = image_creer(2, 2, 1);         /* element de taille paire : refuse */
+    CHECK(erosion(img, pair, BORD_ZERO) == NULL);
+    CHECK(erosion(NULL, k, BORD_ZERO) == NULL);
+    image_liberer(rgb); image_liberer(pair);
+    image_liberer(k);
+    image_liberer(img);
+}
+
+int main(void)
+{
+    test_element_structurant();
+    test_erosion();
+    test_erosion_bords();
+    return TDI_BILAN();
+}

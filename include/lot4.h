@@ -155,4 +155,28 @@ ImageF *rehaussement_frequentiel(const ImageF *img, const ImageF *masque_passe_h
  */
 TdiStatus filtre_notch(ImageC *spec, const int *dx, const int *dy, int n, double rayon);
 
+/* ---- Morphologie mathematique (images binaires : objet > 0, fond = 0) ---- */
+
+typedef enum {
+    ELEM_CROIX,   /* connexite 4 : pixels a distance D4 <= rayon (forme de croix / losange) */
+    ELEM_CARRE    /* connexite 8 : pixels a distance D8 <= rayon (carre) */
+} ElemType;
+
+/*
+ * element_structurant : cree un element structurant de taille (2*rayon+1) x (2*rayon+1), 1 canal, dont l'origine est
+ * le pixel central. Les pixels appartenant a l'element valent 255, les autres 0.
+ * rayon = 1 : croix 3x3 (4-voisins) ou carre 3x3 (8-voisins).
+ * Retour : element (a liberer avec image_liberer), ou NULL si rayon < 0 ou type inconnu.
+ */
+Image *element_structurant(ElemType type, int rayon);
+
+/*
+ * erosion : un pixel reste objet seulement si TOUS les pixels de l'element structurant (centre sur lui) sont objet.
+ * img    : image binaire a 1 canal (objet > 0).
+ * elem   : element structurant a 1 canal, de largeur et hauteur impaires (voir element_structurant).
+ * bord   : valeur des pixels hors image (BORD_ZERO = fond, BORD_MIROIR, BORD_REPLIQUE).
+ * Retour : image binaire 0 / 255 (a liberer avec image_liberer), ou NULL en cas d'erreur.
+ */
+Image *erosion(const Image *img, const Image *elem, TdiBord bord);
+
 #endif /* LOT4_H */
