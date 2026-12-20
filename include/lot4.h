@@ -83,4 +83,18 @@ TdiStatus fftshift(ImageC *spec);
 /* ifftshift : operation inverse de fftshift (a appeler avant ifft2d sur un spectre centre). Memes codes de retour. */
 TdiStatus ifftshift(ImageC *spec);
 
+/* ---- Analyse spectrale ---- */
+
+/*
+ * module : norme du spectre, |F(u,v)| = racine(Reel^2 + Imag^2).
+ * Retour : image flottante de meme taille (a liberer avec imagef_liberer), ou NULL en cas d'erreur.
+ */
+ImageF *module(const ImageC *spec);
+
+/*
+ * phase : phase du spectre, atan2(Imag, Reel), en radians dans [-pi, pi].
+ * Retour : image flottante de meme taille (a liberer avec imagef_liberer), ou NULL en cas d'erreur.
+ */
+ImageF *phase(const ImageC *spec);
+
 #endif /* LOT4_H */
