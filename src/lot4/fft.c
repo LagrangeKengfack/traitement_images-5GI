@@ -202,3 +202,42 @@ ImageF *ifft2d(const ImageC *spec)
     free(im);
     return out;
 }
+
+/* Decale circulairement un tableau w x h de (sx, sy) : l'element (x, y) va en ((x+sx) mod w, (y+sy) mod h). */
+static int decaler(double *t, int w, int h, int sx, int sy)
+{
+    double *tmp = malloc((size_t)w * (size_t)h * sizeof *tmp);
+    if (!tmp)
+        return 0;
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++)
+            tmp[(size_t)((y + sy) % h) * w + (x + sx) % w] = t[(size_t)y * w + x];
+    for (size_t i = 0; i < (size_t)w * (size_t)h; i++)
+        t[i] = tmp[i];
+    free(tmp);
+    return 1;
+}
+
+static TdiStatus decaler_spectre(ImageC *spec, int sx, int sy)
+{
+    if (!spec || !spec->re || !spec->im)
+        return TDI_ERR_ARG;
+    if (!decaler(spec->re, spec->largeur, spec->hauteur, sx, sy)
+        || !decaler(spec->im, spec->largeur, spec->hauteur, sx, sy))
+        return TDI_ERR_MEM;
+    return TDI_OK;
+}
+
+TdiStatus fftshift(ImageC *spec)
+{
+    if (!spec)
+        return TDI_ERR_ARG;
+    return decaler_spectre(spec, spec->largeur / 2, spec->hauteur / 2);
+}
+
+TdiStatus ifftshift(ImageC *spec)
+{
+    if (!spec)
+        return TDI_ERR_ARG;
+    return decaler_spectre(spec, spec->largeur - spec->largeur / 2, spec->hauteur - spec->hauteur / 2);
+}

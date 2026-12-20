@@ -71,4 +71,16 @@ ImageC *fft2d(const ImageF *img);
  */
 ImageF *ifft2d(const ImageC *spec);
 
+/* ---- Recentrage du spectre ---- */
+
+/*
+ * fftshift : echange les quadrants du spectre (en place) pour amener la frequence zero au centre, en
+ * (largeur/2, hauteur/2). Hautes frequences : loin du centre ; basses frequences : pres du centre.
+ * Retour : TDI_OK ou TDI_ERR_ARG (spectre NULL) ou TDI_ERR_MEM.
+ */
+TdiStatus fftshift(ImageC *spec);
+
+/* ifftshift : operation inverse de fftshift (a appeler avant ifft2d sur un spectre centre). Memes codes de retour. */
+TdiStatus ifftshift(ImageC *spec);
+
 #endif /* LOT4_H */

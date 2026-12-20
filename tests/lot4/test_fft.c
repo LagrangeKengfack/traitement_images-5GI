@@ -147,6 +147,41 @@ static void test_fft2d_erreurs(void)
     CHECK(ifft2d(NULL) == NULL);
 }
 
+static void test_fftshift_place_le_zero_au_centre(void)
+{
+    ImageC *s = imagec_creer(8, 4);
+    s->re[0] = 7;                      /* composante continue en (0, 0) */
+    s->im[0] = -1;
+    CHECK(fftshift(s) == TDI_OK);
+    CHECK_NEAR(s->re[2 * 8 + 4], 7, 0);   /* maintenant en (largeur/2, hauteur/2) = (4, 2) */
+    CHECK_NEAR(s->im[2 * 8 + 4], -1, 0);
+    CHECK_NEAR(s->re[0], 0, 0);
+    imagec_liberer(s);
+}
+
+static void test_ifftshift_inverse_de_fftshift(void)
+{
+    /* Verifie aussi les dimensions impaires (5 x 3). */
+    int dims[2][2] = {{8, 4}, {5, 3}};
+    for (int d = 0; d < 2; d++) {
+        int w = dims[d][0], h = dims[d][1];
+        ImageC *s = imagec_creer(w, h);
+        ImageC *o = imagec_creer(w, h);
+        for (int i = 0; i < w * h; i++) { s->re[i] = o->re[i] = i; s->im[i] = o->im[i] = -i; }
+        CHECK(fftshift(s) == TDI_OK);
+        CHECK_NEAR(s->re[(h / 2) * w + w / 2], 0, 0);   /* l'origine est au centre */
+        CHECK(ifftshift(s) == TDI_OK);
+        for (int i = 0; i < w * h; i++) {
+            CHECK_NEAR(s->re[i], o->re[i], 0);
+            CHECK_NEAR(s->im[i], o->im[i], 0);
+        }
+        imagec_liberer(s);
+        imagec_liberer(o);
+    }
+    CHECK(fftshift(NULL) == TDI_ERR_ARG);
+    CHECK(ifftshift(NULL) == TDI_ERR_ARG);
+}
+
 int main(void)
 {
     test_fft1d_valeurs_connues();
@@ -159,5 +194,7 @@ int main(void)
     test_fft2d_sinus_pic_de_frequence();
     test_ifft2d_aller_retour();
     test_fft2d_erreurs();
+    test_fftshift_place_le_zero_au_centre();
+    test_ifftshift_inverse_de_fftshift();
     return TDI_BILAN();
 }
