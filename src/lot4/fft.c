@@ -124,3 +124,81 @@ ImageF *pad_puissance_de_2(const ImageF *img)
             out->data[y * w + x] = img->data[y * img->largeur + x];
     return out;
 }
+
+/* FFT 2D en place sur des tableaux w x h : lignes puis colonnes. signe : -1 directe, +1 inverse (sans 1/(w*h)). */
+static int fft2d_coeur(double *re, double *im, int w, int h, int signe)
+{
+    for (int y = 0; y < h; y++)
+        fft_coeur(re + (size_t)y * w, im + (size_t)y * w, w, signe);
+
+    double *tre = malloc((size_t)h * sizeof *tre);
+    double *tim = malloc((size_t)h * sizeof *tim);
+    if (!tre || !tim) {
+        free(tre);
+        free(tim);
+        return 0;
+    }
+    for (int x = 0; x < w; x++) {
+        for (int y = 0; y < h; y++) {
+            tre[y] = re[(size_t)y * w + x];
+            tim[y] = im[(size_t)y * w + x];
+        }
+        fft_coeur(tre, tim, h, signe);
+        for (int y = 0; y < h; y++) {
+            re[(size_t)y * w + x] = tre[y];
+            im[(size_t)y * w + x] = tim[y];
+        }
+    }
+    free(tre);
+    free(tim);
+    return 1;
+}
+
+ImageC *fft2d(const ImageF *img)
+{
+    if (!img || !img->data)
+        return NULL;
+    if (!est_puissance_de_2(img->largeur) || !est_puissance_de_2(img->hauteur))
+        return NULL;
+    ImageC *spec = imagec_creer(img->largeur, img->hauteur);
+    if (!spec)
+        return NULL;
+    size_t n = (size_t)img->largeur * (size_t)img->hauteur;
+    for (size_t i = 0; i < n; i++)
+        spec->re[i] = img->data[i];
+    if (!fft2d_coeur(spec->re, spec->im, spec->largeur, spec->hauteur, -1)) {
+        imagec_liberer(spec);
+        return NULL;
+    }
+    return spec;
+}
+
+ImageF *ifft2d(const ImageC *spec)
+{
+    if (!spec || !spec->re || !spec->im)
+        return NULL;
+    int w = spec->largeur, h = spec->hauteur;
+    if (!est_puissance_de_2(w) || !est_puissance_de_2(h))
+        return NULL;
+    size_t n = (size_t)w * (size_t)h;
+    ImageF *out = imagef_creer(w, h);
+    double *im = malloc(n * sizeof *im);
+    if (!out || !im) {
+        imagef_liberer(out);
+        free(im);
+        return NULL;
+    }
+    for (size_t i = 0; i < n; i++) {
+        out->data[i] = spec->re[i];
+        im[i] = spec->im[i];
+    }
+    if (!fft2d_coeur(out->data, im, w, h, +1)) {
+        imagef_liberer(out);
+        free(im);
+        return NULL;
+    }
+    for (size_t i = 0; i < n; i++)
+        out->data[i] /= (double)n;
+    free(im);
+    return out;
+}

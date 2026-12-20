@@ -52,4 +52,23 @@ void    imagec_liberer(ImageC *img);
  */
 ImageF *pad_puissance_de_2(const ImageF *img);
 
+/* ---- Transformee de Fourier rapide 2D ---- */
+
+/*
+ * fft2d : FFT 2D (FFT 1D sur chaque ligne, puis sur chaque colonne). L'origine (frequence zero) est en (0, 0) ;
+ * utiliser fftshift pour la placer au centre.
+ * img    : image reelle dont la largeur et la hauteur sont des puissances de 2 (sinon utiliser pad_puissance_de_2).
+ * Retour : spectre complexe (a liberer avec imagec_liberer), ou NULL en cas d'erreur (argument NULL, dimensions
+ *          qui ne sont pas des puissances de 2, memoire).
+ */
+ImageC *fft2d(const ImageF *img);
+
+/*
+ * ifft2d : FFT 2D inverse. Le spectre doit etre dans l'ordre de fft2d (origine en (0, 0)) : appeler ifftshift avant
+ * si le spectre a ete centre.
+ * spec   : spectre complexe dont la largeur et la hauteur sont des puissances de 2.
+ * Retour : partie reelle de l'image reconstruite (a liberer avec imagef_liberer), ou NULL en cas d'erreur.
+ */
+ImageF *ifft2d(const ImageC *spec);
+
 #endif /* LOT4_H */

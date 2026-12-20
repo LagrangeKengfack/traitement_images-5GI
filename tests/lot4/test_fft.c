@@ -91,6 +91,62 @@ static void test_pad_puissance_de_2(void)
     CHECK(pad_puissance_de_2(NULL) == NULL);
 }
 
+static void test_fft2d_image_constante(void)
+{
+    /* Image constante : tout est dans la composante continue F(0,0) = somme des pixels. */
+    ImageF *img = imagef_creer(8, 4);
+    for (int i = 0; i < 32; i++) img->data[i] = 5;
+    ImageC *s = fft2d(img);
+    CHECK(s != NULL);
+    CHECK_NEAR(s->re[0], 160, 1e-9);
+    for (int i = 1; i < 32; i++) {
+        CHECK_NEAR(s->re[i], 0, 1e-9);
+        CHECK_NEAR(s->im[i], 0, 1e-9);
+    }
+    imagec_liberer(s);
+    imagef_liberer(img);
+}
+
+static void test_fft2d_sinus_pic_de_frequence(void)
+{
+    /* cos(2 pi 3 x / 16) : deux pics en u = 3 et u = 13 (= -3), de hauteur 16*16/2 = 128. */
+    ImageF *img = imagef_creer(16, 16);
+    for (int y = 0; y < 16; y++)
+        for (int x = 0; x < 16; x++)
+            img->data[y * 16 + x] = cos(2 * PI * 3 * x / 16.0);
+    ImageC *s = fft2d(img);
+    CHECK(s != NULL);
+    CHECK_NEAR(s->re[0 * 16 + 3], 128, 1e-8);
+    CHECK_NEAR(s->re[0 * 16 + 13], 128, 1e-8);
+    CHECK_NEAR(s->re[0], 0, 1e-8);
+    CHECK_NEAR(s->re[5 * 16 + 3], 0, 1e-8);
+    imagec_liberer(s);
+    imagef_liberer(img);
+}
+
+static void test_ifft2d_aller_retour(void)
+{
+    ImageF *img = imagef_creer(16, 8);
+    for (int i = 0; i < 128; i++) img->data[i] = (int)(alea() * 255);
+    ImageC *s = fft2d(img);
+    ImageF *r = ifft2d(s);
+    CHECK(r != NULL && r->largeur == 16 && r->hauteur == 8);
+    for (int i = 0; i < 128; i++)
+        CHECK_NEAR(r->data[i], img->data[i], 1e-8);
+    imagef_liberer(r);
+    imagec_liberer(s);
+    imagef_liberer(img);
+}
+
+static void test_fft2d_erreurs(void)
+{
+    ImageF *img = imagef_creer(6, 4);          /* 6 n'est pas une puissance de 2 */
+    CHECK(fft2d(img) == NULL);
+    imagef_liberer(img);
+    CHECK(fft2d(NULL) == NULL);
+    CHECK(ifft2d(NULL) == NULL);
+}
+
 int main(void)
 {
     test_fft1d_valeurs_connues();
@@ -99,5 +155,9 @@ int main(void)
     test_fft1d_erreurs();
     test_imagec();
     test_pad_puissance_de_2();
+    test_fft2d_image_constante();
+    test_fft2d_sinus_pic_de_frequence();
+    test_ifft2d_aller_retour();
+    test_fft2d_erreurs();
     return TDI_BILAN();
 }
