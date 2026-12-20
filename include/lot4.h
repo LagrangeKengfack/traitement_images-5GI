@@ -188,4 +188,13 @@ Image *dilatation(const Image *img, const Image *elem, TdiBord bord);
 /* ouverture : erosion puis dilatation (supprime les petits objets et le bruit, lisse les contours). */
 Image *ouverture(const Image *img, const Image *elem, TdiBord bord);
 
+/* fermeture : dilatation puis erosion (bouche les petits trous et relie les objets proches). */
+Image *fermeture(const Image *img, const Image *elem, TdiBord bord);
+
+/*
+ * gradient_interne : contour interieur = image originale - image erodee (pixels objet qui ont disparu a l'erosion).
+ * Memes parametres et memes retours que erosion ; le resultat est en 0 / 255.
+ */
+Image *gradient_interne(const Image *img, const Image *elem, TdiBord bord);
+
 #endif /* LOT4_H */

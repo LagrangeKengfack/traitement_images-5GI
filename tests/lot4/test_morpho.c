@@ -118,6 +118,34 @@ static void test_ouverture_supprime_le_bruit(void)
     image_liberer(img);
 }
 
+static void test_fermeture_bouche_les_trous(void)
+{
+    Image *img = vide(7, 7);
+    bloc(img, 2, 2, 4, 4);
+    img->data[3 * 7 + 3] = 0;                   /* trou au centre */
+    Image *k = element_structurant(ELEM_CARRE, 1);
+    Image *f = fermeture(img, k, BORD_ZERO);
+    CHECK(f != NULL);
+    CHECK(px(f, 3, 3) == 255 && compte(f) == 9);
+    image_liberer(f);
+    image_liberer(k);
+    image_liberer(img);
+}
+
+static void test_gradient_interne(void)
+{
+    Image *img = vide(7, 7);
+    bloc(img, 2, 2, 4, 4);
+    Image *k = element_structurant(ELEM_CARRE, 1);
+    Image *g = gradient_interne(img, k, BORD_ZERO);
+    CHECK(g != NULL);
+    CHECK(compte(g) == 8);                      /* anneau de 8 pixels autour du centre */
+    CHECK(px(g, 3, 3) == 0 && px(g, 2, 2) == 255 && px(g, 4, 3) == 255);
+    image_liberer(g);
+    image_liberer(k);
+    image_liberer(img);
+}
+
 int main(void)
 {
     test_element_structurant();
@@ -125,5 +153,7 @@ int main(void)
     test_erosion_bords();
     test_dilatation();
     test_ouverture_supprime_le_bruit();
+    test_fermeture_bouche_les_trous();
+    test_gradient_interne();
     return TDI_BILAN();
 }

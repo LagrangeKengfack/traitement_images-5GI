@@ -108,3 +108,35 @@ Image *ouverture(const Image *img, const Image *elem, TdiBord bord)
     image_liberer(e);
     return d;
 }
+
+Image *fermeture(const Image *img, const Image *elem, TdiBord bord)
+{
+    Image *d = dilatation(img, elem, bord);
+    if (!d)
+        return NULL;
+    Image *e = erosion(d, elem, bord);
+    image_liberer(d);
+    return e;
+}
+
+/* a "moins" b sur des images binaires : 255 ou a est objet et pas b. */
+static Image *difference_binaire(const Image *a, const Image *b)
+{
+    Image *out = image_creer(a->largeur, a->hauteur, 1);
+    if (!out)
+        return NULL;
+    size_t n = (size_t)a->largeur * (size_t)a->hauteur;
+    for (size_t i = 0; i < n; i++)
+        out->data[i] = (a->data[i] > 0 && b->data[i] == 0) ? 255 : 0;
+    return out;
+}
+
+Image *gradient_interne(const Image *img, const Image *elem, TdiBord bord)
+{
+    Image *e = erosion(img, elem, bord);
+    if (!e)
+        return NULL;
+    Image *out = difference_binaire(img, e);
+    image_liberer(e);
+    return out;
+}
