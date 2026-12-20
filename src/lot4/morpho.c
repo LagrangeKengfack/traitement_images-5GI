@@ -140,3 +140,23 @@ Image *gradient_interne(const Image *img, const Image *elem, TdiBord bord)
     image_liberer(e);
     return out;
 }
+
+Image *gradient_externe(const Image *img, const Image *elem, TdiBord bord)
+{
+    Image *d = dilatation(img, elem, bord);
+    if (!d)
+        return NULL;
+    Image *out = difference_binaire(d, img);
+    image_liberer(d);
+    return out;
+}
+
+Image *gradient_morphologique(const Image *img, const Image *elem, TdiBord bord)
+{
+    Image *d = dilatation(img, elem, bord);
+    Image *e = erosion(img, elem, bord);
+    Image *out = (d && e) ? difference_binaire(d, e) : NULL;
+    image_liberer(d);
+    image_liberer(e);
+    return out;
+}

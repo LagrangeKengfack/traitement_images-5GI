@@ -197,4 +197,10 @@ Image *fermeture(const Image *img, const Image *elem, TdiBord bord);
  */
 Image *gradient_interne(const Image *img, const Image *elem, TdiBord bord);
 
+/* gradient_externe : contour exterieur = image dilatee - image originale. Memes parametres que erosion ; resultat 0 / 255. */
+Image *gradient_externe(const Image *img, const Image *elem, TdiBord bord);
+
+/* gradient_morphologique : image dilatee - image erodee (contour epais, interieur + exterieur). Meme interface. */
+Image *gradient_morphologique(const Image *img, const Image *elem, TdiBord bord);
+
 #endif /* LOT4_H */

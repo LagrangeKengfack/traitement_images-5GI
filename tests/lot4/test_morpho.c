@@ -146,6 +146,38 @@ static void test_gradient_interne(void)
     image_liberer(img);
 }
 
+static void test_gradient_externe(void)
+{
+    Image *img = vide(7, 7);
+    bloc(img, 2, 2, 4, 4);
+    Image *k = element_structurant(ELEM_CARRE, 1);
+    Image *g = gradient_externe(img, k, BORD_ZERO);
+    CHECK(g != NULL);
+    CHECK(compte(g) == 16);                     /* 5x5 - 3x3 = 16 pixels autour de l'objet */
+    CHECK(px(g, 3, 3) == 0 && px(g, 1, 1) == 255 && px(g, 5, 3) == 255);
+    image_liberer(g);
+    image_liberer(k);
+    image_liberer(img);
+}
+
+static void test_gradient_morphologique(void)
+{
+    Image *img = vide(7, 7);
+    bloc(img, 2, 2, 4, 4);
+    Image *k = element_structurant(ELEM_CARRE, 1);
+    Image *m = gradient_morphologique(img, k, BORD_ZERO);
+    Image *i = gradient_interne(img, k, BORD_ZERO);
+    Image *e = gradient_externe(img, k, BORD_ZERO);
+    CHECK(m != NULL && i != NULL && e != NULL);
+    CHECK(compte(m) == 24);                     /* dilate (25) - erode (1) */
+    CHECK(compte(m) == compte(i) + compte(e));  /* interne + externe = morphologique */
+    for (int p = 0; p < 49; p++)
+        CHECK((m->data[p] > 0) == (i->data[p] > 0 || e->data[p] > 0));
+    image_liberer(m); image_liberer(i); image_liberer(e);
+    image_liberer(k);
+    image_liberer(img);
+}
+
 int main(void)
 {
     test_element_structurant();
@@ -155,5 +187,7 @@ int main(void)
     test_ouverture_supprime_le_bruit();
     test_fermeture_bouche_les_trous();
     test_gradient_interne();
+    test_gradient_externe();
+    test_gradient_morphologique();
     return TDI_BILAN();
 }
