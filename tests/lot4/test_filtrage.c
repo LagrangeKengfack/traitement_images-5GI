@@ -111,6 +111,37 @@ static void test_rehaussement_frequentiel(void)
     imagef_liberer(img);
 }
 
+static void test_notch_supprime_un_bruit_periodique(void)
+{
+    /* Image = fond 100 + bruit sinusoidal de frequence (3, 0) : le notch retrouve le fond. */
+    ImageF *img = imagef_creer(16, 16);
+    for (int y = 0; y < 16; y++)
+        for (int x = 0; x < 16; x++)
+            img->data[y * 16 + x] = 100 + 50 * cos(2 * PI * 3 * x / 16.0);
+    ImageC *s = fft2d(img);
+    CHECK(fftshift(s) == TDI_OK);
+    int dx[1] = {3}, dy[1] = {0};
+    CHECK(filtre_notch(s, dx, dy, 1, 0.5) == TDI_OK);
+    CHECK(ifftshift(s) == TDI_OK);
+    ImageF *r = ifft2d(s);
+    CHECK(r != NULL);
+    for (int i = 0; i < 256; i++) CHECK_NEAR(r->data[i], 100, 1e-8);
+    imagef_liberer(r);
+    imagec_liberer(s);
+    imagef_liberer(img);
+}
+
+static void test_notch_erreurs(void)
+{
+    ImageC *s = imagec_creer(8, 8);
+    int dx[1] = {1}, dy[1] = {1};
+    CHECK(filtre_notch(NULL, dx, dy, 1, 1) == TDI_ERR_ARG);
+    CHECK(filtre_notch(s, NULL, dy, 1, 1) == TDI_ERR_ARG);
+    CHECK(filtre_notch(s, dx, dy, 1, -1) == TDI_ERR_ARG);
+    CHECK(filtre_notch(s, NULL, NULL, 0, 1) == TDI_OK);   /* aucun pic : rien a faire */
+    imagec_liberer(s);
+}
+
 int main(void)
 {
     test_masque_passe_bas();
@@ -120,5 +151,7 @@ int main(void)
     test_filtrer_passe_haut_supprime_le_fond();
     test_filtrer_erreurs();
     test_rehaussement_frequentiel();
+    test_notch_supprime_un_bruit_periodique();
+    test_notch_erreurs();
     return TDI_BILAN();
 }

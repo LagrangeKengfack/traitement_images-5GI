@@ -143,4 +143,16 @@ ImageF *filtrer_frequentiel(const ImageF *img, const ImageF *masque);
  */
 ImageF *rehaussement_frequentiel(const ImageF *img, const ImageF *masque_passe_haut, double gain);
 
+/*
+ * filtre_notch : filtre "coupe-bande" ponctuel : annule (met a 0) des pics du spectre, par exemple pour supprimer un
+ * bruit periodique. Chaque pic est donne par son decalage (dx, dy) par rapport a la frequence zero ; le pic symetrique
+ * (-dx, -dy) est annule aussi, car le spectre d'une image reelle est symetrique. Tous les pixels situes a une distance
+ * <= rayon de chaque pic sont mis a 0.
+ * spec   : spectre CENTRE (apres fftshift), modifie en place.
+ * dx, dy : tableaux de n decalages entiers (ne pas inclure (0, 0), qui est la composante continue).
+ * rayon  : rayon des disques annules, >= 0.
+ * Retour : TDI_OK, ou TDI_ERR_ARG (pointeur NULL, n < 0, rayon < 0).
+ */
+TdiStatus filtre_notch(ImageC *spec, const int *dx, const int *dy, int n, double rayon);
+
 #endif /* LOT4_H */

@@ -67,3 +67,29 @@ ImageF *rehaussement_frequentiel(const ImageF *img, const ImageF *masque_passe_h
     }
     return haut;
 }
+
+/* Met a 0 les pixels du spectre a distance <= rayon du point (px, py). */
+static void annuler_disque(ImageC *spec, int px, int py, double rayon)
+{
+    for (int y = 0; y < spec->hauteur; y++) {
+        for (int x = 0; x < spec->largeur; x++) {
+            if (hypot((double)(x - px), (double)(y - py)) <= rayon) {
+                size_t i = (size_t)y * spec->largeur + x;
+                spec->re[i] = 0.0;
+                spec->im[i] = 0.0;
+            }
+        }
+    }
+}
+
+TdiStatus filtre_notch(ImageC *spec, const int *dx, const int *dy, int n, double rayon)
+{
+    if (!spec || !spec->re || !spec->im || n < 0 || rayon < 0.0 || (n > 0 && (!dx || !dy)))
+        return TDI_ERR_ARG;
+    int cx = spec->largeur / 2, cy = spec->hauteur / 2;
+    for (int k = 0; k < n; k++) {
+        annuler_disque(spec, cx + dx[k], cy + dy[k], rayon);
+        annuler_disque(spec, cx - dx[k], cy - dy[k], rayon);
+    }
+    return TDI_OK;
+}
