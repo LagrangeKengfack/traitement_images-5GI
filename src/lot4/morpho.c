@@ -93,3 +93,18 @@ Image *erosion(const Image *img, const Image *elem, TdiBord bord)
 {
     return operation_morpho(img, elem, bord, 1);
 }
+
+Image *dilatation(const Image *img, const Image *elem, TdiBord bord)
+{
+    return operation_morpho(img, elem, bord, 0);
+}
+
+Image *ouverture(const Image *img, const Image *elem, TdiBord bord)
+{
+    Image *e = erosion(img, elem, bord);
+    if (!e)
+        return NULL;
+    Image *d = dilatation(e, elem, bord);
+    image_liberer(e);
+    return d;
+}

@@ -87,10 +87,43 @@ static void test_erosion_bords(void)
     image_liberer(img);
 }
 
+static void test_dilatation(void)
+{
+    Image *img = vide(7, 7);
+    bloc(img, 3, 3, 3, 3);                      /* un seul pixel */
+    Image *c = element_structurant(ELEM_CROIX, 1);
+    Image *k = element_structurant(ELEM_CARRE, 1);
+    Image *dc = dilatation(img, c, BORD_ZERO);
+    Image *dk = dilatation(img, k, BORD_ZERO);
+    CHECK(dc != NULL && compte(dc) == 5);       /* croix */
+    CHECK(dk != NULL && compte(dk) == 9);       /* carre 3x3 */
+    CHECK(px(dc, 3, 2) == 255 && px(dc, 2, 2) == 0);
+    image_liberer(dc); image_liberer(dk);
+    image_liberer(c); image_liberer(k);
+    image_liberer(img);
+}
+
+static void test_ouverture_supprime_le_bruit(void)
+{
+    Image *img = vide(9, 9);
+    bloc(img, 2, 2, 4, 4);                      /* objet 3x3 */
+    bloc(img, 7, 0, 7, 0);                      /* pixel isole (bruit) */
+    Image *k = element_structurant(ELEM_CARRE, 1);
+    Image *o = ouverture(img, k, BORD_ZERO);
+    CHECK(o != NULL);
+    CHECK(px(o, 7, 0) == 0);                    /* le bruit a disparu */
+    CHECK(compte(o) == 9 && px(o, 3, 3) == 255);/* l'objet est conserve */
+    image_liberer(o);
+    image_liberer(k);
+    image_liberer(img);
+}
+
 int main(void)
 {
     test_element_structurant();
     test_erosion();
     test_erosion_bords();
+    test_dilatation();
+    test_ouverture_supprime_le_bruit();
     return TDI_BILAN();
 }

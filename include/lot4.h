@@ -179,4 +179,13 @@ Image *element_structurant(ElemType type, int rayon);
  */
 Image *erosion(const Image *img, const Image *elem, TdiBord bord);
 
+/*
+ * dilatation : un pixel devient objet si AU MOINS UN pixel de l'element structurant (centre sur lui) est objet.
+ * Memes parametres et memes retours que erosion.
+ */
+Image *dilatation(const Image *img, const Image *elem, TdiBord bord);
+
+/* ouverture : erosion puis dilatation (supprime les petits objets et le bruit, lisse les contours). */
+Image *ouverture(const Image *img, const Image *elem, TdiBord bord);
+
 #endif /* LOT4_H */
