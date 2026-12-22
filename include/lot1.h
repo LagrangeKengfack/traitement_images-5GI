@@ -147,4 +147,12 @@ TdiStatus profil_segment(const Image *src, int x0, int y0, int x1, int y1,
  */
 Image *zoom_plus_proche_voisin(const Image *src, int facteur);
 
+/*
+ * zoom_bilineaire : agrandit l'image en interpolant les 4 pixels voisins.
+ * src     : image 1 ou 3 canaux.
+ * facteur : facteur d'agrandissement entier (>= 1).
+ * Retour  : image agrandie, ou NULL si les arguments sont invalides.
+ */
+Image *zoom_bilineaire(const Image *src, int facteur);
+
 #endif /* LOT1_H */
