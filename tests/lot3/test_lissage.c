@@ -64,6 +64,28 @@ static void test_noyau_gaussien(void)
     CHECK(noyau_gaussien(3, -1.0) == NULL);
 }
 
+/* Le lissage conserve (à l'arrondi près) la moyenne d'une image quand les bords sont en miroir. */
+static void test_moyenne_conservee(void)
+{
+    Image *img = image_creer(8, 8, 1);
+    for (int y = 0; y < 8; y++)
+        for (int x = 0; x < 8; x++)
+            img->data[y * 8 + x] = (uint8_t)(100 + ((x + y) % 2 ? 20 : -20));   /* damier 80 / 120 */
+    Image *r = filtre_moyenneur(img, 3, BORD_MIROIR);
+    CHECK(r != NULL);
+    if (r) {
+        double s0 = 0.0, s1 = 0.0;
+        for (int i = 0; i < 64; i++) {
+            s0 += img->data[i];
+            s1 += r->data[i];
+        }
+        CHECK_NEAR(s1 / 64.0, s0 / 64.0, 1.0);
+        CHECK(r->data[3 * 8 + 3] > 80 && r->data[3 * 8 + 3] < 120);              /* contraste réduit */
+    }
+    image_liberer(r);
+    image_liberer(img);
+}
+
 static void test_filtre_gaussien(void)
 {
     /* Image constante : inchangée (bords répliqués). */
@@ -91,6 +113,12 @@ static void test_filtre_gaussien(void)
     image_liberer(r);
     CHECK(filtre_gaussien(img, 3, 0.0, BORD_ZERO) == NULL);
     image_liberer(img);
+
+    /* Les filtres travaillent en niveaux de gris : une image RVB est refusée. */
+    Image *rvb = image_creer(4, 4, 3);
+    CHECK(filtre_gaussien(rvb, 3, 1.0, BORD_ZERO) == NULL);
+    CHECK(filtre_moyenneur(rvb, 3, BORD_ZERO) == NULL);
+    image_liberer(rvb);
 }
 
 int main(void)
@@ -99,5 +127,6 @@ int main(void)
     test_filtre_moyenneur();
     test_noyau_gaussien();
     test_filtre_gaussien();
+    test_moyenne_conservee();
     return TDI_BILAN();
 }

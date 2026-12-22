@@ -167,10 +167,96 @@ static void test_convolution_partielle(void)
     image_liberer(c);
 }
 
+static void test_convolution2d_bords(void)
+{
+    /* Ligne [10 20 40], noyau moyenneur 1 x 3 (somme 3) : seul le traitement du bord change les extrémités.
+       Miroir  : x = 0 voit [20 10 20] -> 50/3 ; x = 2 voit [20 40 20] -> 80/3.
+       Réplique : x = 0 voit [10 10 20] -> 40/3 ; x = 2 voit [20 40 40] -> 100/3. */
+    Image *l = image_creer(3, 1, 1);
+    l->data[0] = 10; l->data[1] = 20; l->data[2] = 40;
+    ImageF *k = imagef_creer(3, 1);
+    for (int i = 0; i < 3; i++)
+        k->data[i] = 1.0;
+
+    ImageF *m = convolution2d(l, k, BORD_MIROIR);
+    CHECK(m != NULL);
+    if (m) {
+        CHECK_NEAR(m->data[0], 50.0 / 3.0, 1e-9);
+        CHECK_NEAR(m->data[1], 70.0 / 3.0, 1e-9);
+        CHECK_NEAR(m->data[2], 80.0 / 3.0, 1e-9);
+    }
+    ImageF *r = convolution2d(l, k, BORD_REPLIQUE);
+    CHECK(r != NULL);
+    if (r) {
+        CHECK_NEAR(r->data[0], 40.0 / 3.0, 1e-9);
+        CHECK_NEAR(r->data[2], 100.0 / 3.0, 1e-9);
+    }
+    imagef_liberer(m);
+    imagef_liberer(r);
+    imagef_liberer(k);
+    image_liberer(l);
+
+    /* Noyau vertical 1 x 3 [1 2 3] sur une impulsion en colonne : même propriété qu'en horizontal. */
+    Image *col = image_creer(1, 5, 1);
+    col->data[2] = 6;
+    ImageF *kv = imagef_creer(1, 3);
+    kv->data[0] = 1; kv->data[1] = 2; kv->data[2] = 3;
+    ImageF *rv = convolution2d(col, kv, BORD_ZERO);
+    CHECK(rv != NULL);
+    if (rv) {
+        CHECK_NEAR(rv->data[1], 1.0, 1e-9);
+        CHECK_NEAR(rv->data[2], 2.0, 1e-9);
+        CHECK_NEAR(rv->data[3], 3.0, 1e-9);
+    }
+    imagef_liberer(rv);
+
+    /* Le noyau est plus grand que l'image : la marge du pad suffit toujours. */
+    ImageF *grand = imagef_creer(7, 7);
+    for (int i = 0; i < 49; i++)
+        grand->data[i] = 1.0;
+    ImageF *rg = convolution2d(col, grand, BORD_MIROIR);
+    CHECK(rg != NULL && rg->largeur == 1 && rg->hauteur == 5);
+    imagef_liberer(rg);
+    imagef_liberer(grand);
+
+    /* Arguments invalides. */
+    ImageF vide = { 0, 3, kv->data };
+    CHECK(convolution2d(col, &vide, BORD_ZERO) == NULL);
+    CHECK(convolution_partielle(col, &vide) == NULL);
+    CHECK(convolution2d(col, kv, (TdiBord)42) == NULL);
+    CHECK(pad(col, 1, (TdiBord)42) == NULL);
+    imagef_liberer(kv);
+    image_liberer(col);
+}
+
+static void test_partielle_egale_interieur(void)
+{
+    /* Loin des bords, convolution_partielle et convolution2d donnent le même résultat. */
+    Image *img = image_creer(6, 6, 1);
+    for (int i = 0; i < 36; i++)
+        img->data[i] = (uint8_t)((i * 37) % 251);
+    ImageF *k = imagef_creer(3, 3);
+    for (int i = 0; i < 9; i++)
+        k->data[i] = (double)(i + 1);
+    ImageF *a = convolution2d(img, k, BORD_ZERO);
+    ImageF *b = convolution_partielle(img, k);
+    CHECK(a != NULL && b != NULL);
+    if (a && b)
+        for (int y = 1; y < 5; y++)
+            for (int x = 1; x < 5; x++)
+                CHECK_NEAR(a->data[y * 6 + x], b->data[y * 6 + x], 1e-9);
+    imagef_liberer(a);
+    imagef_liberer(b);
+    imagef_liberer(k);
+    image_liberer(img);
+}
+
 int main(void)
 {
     test_pad();
     test_convolution2d();
+    test_convolution2d_bords();
+    test_partielle_egale_interieur();
     test_convolution_partielle();
     return TDI_BILAN();
 }
