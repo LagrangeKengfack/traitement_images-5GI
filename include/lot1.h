@@ -125,4 +125,15 @@ TdiStatus profil_ligne(const Image *src, int y, uint8_t *profil);
  */
 TdiStatus profil_colonne(const Image *src, int x, uint8_t *profil);
 
+/*
+ * profil_segment : releve les intensites le long du segment (x0,y0) -> (x1,y1).
+ * On parcourt les pixels avec l'algorithme de Bresenham (ligne discrete).
+ * src       : image 1 canal.
+ * profil    : tableau fourni par l'appelant, au moins largeur+hauteur cases.
+ * nb_points : recoit le nombre de pixels ecrits dans profil.
+ * Retour    : TDI_OK, TDI_ERR_ARG ou TDI_ERR_DIM (point hors image).
+ */
+TdiStatus profil_segment(const Image *src, int x0, int y0, int x1, int y1,
+                         uint8_t *profil, int *nb_points);
+
 #endif /* LOT1_H */
