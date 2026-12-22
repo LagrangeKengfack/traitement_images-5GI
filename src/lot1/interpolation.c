@@ -165,3 +165,53 @@ Image *zoom_bicubique(const Image *src, int facteur)
 
     return dst;
 }
+
+/* Convertit une coordonnee de l'image destination vers l'image source. */
+static double vers_source(int coord_dst, int taille_dst, int taille_src)
+{
+    if (taille_dst <= 1 || taille_src <= 1)
+        return 0.0;
+    return (double)coord_dst * (double)(taille_src - 1) / (double)(taille_dst - 1);
+}
+
+Image *redimensionner(const Image *src, int nouvelle_largeur, int nouvelle_hauteur,
+                      Lot1Interp methode)
+{
+    Image *dst;
+    int x, y, c;
+
+    if (!src || !src->data)
+        return NULL;
+    if (src->canaux != 1 && src->canaux != 3)
+        return NULL;
+    if (nouvelle_largeur <= 0 || nouvelle_hauteur <= 0)
+        return NULL;
+    if (methode != INTERP_VOISIN && methode != INTERP_BILINEAIRE && methode != INTERP_BICUBIQUE)
+        return NULL;
+
+    dst = image_creer(nouvelle_largeur, nouvelle_hauteur, src->canaux);
+    if (!dst)
+        return NULL;
+
+    for (y = 0; y < dst->hauteur; y++) {
+        for (x = 0; x < dst->largeur; x++) {
+            double sx = vers_source(x, dst->largeur, src->largeur);
+            double sy = vers_source(y, dst->hauteur, src->hauteur);
+            for (c = 0; c < src->canaux; c++) {
+                uint8_t v;
+                if (methode == INTERP_VOISIN) {
+                    int nx = (int)(sx + 0.5);
+                    int ny = (int)(sy + 0.5);
+                    v = lire_canal(src, nx, ny, c);
+                } else if (methode == INTERP_BILINEAIRE) {
+                    v = bilineaire_canal(src, sx, sy, c);
+                } else {
+                    v = bicubique_canal(src, sx, sy, c);
+                }
+                dst->data[(y * dst->largeur + x) * dst->canaux + c] = v;
+            }
+        }
+    }
+
+    return dst;
+}

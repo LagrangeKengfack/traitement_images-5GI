@@ -165,4 +165,22 @@ Image *zoom_bilineaire(const Image *src, int facteur);
  */
 Image *zoom_bicubique(const Image *src, int facteur);
 
+/* Methodes possibles pour redimensionner. */
+typedef enum {
+    INTERP_VOISIN = 0,     /* plus proche voisin */
+    INTERP_BILINEAIRE = 1, /* 4 voisins */
+    INTERP_BICUBIQUE = 2   /* 16 voisins */
+} Lot1Interp;
+
+/*
+ * redimensionner : produit une image de taille quelconque.
+ * src              : image 1 ou 3 canaux.
+ * nouvelle_largeur : largeur voulue (> 0).
+ * nouvelle_hauteur : hauteur voulue (> 0).
+ * methode          : INTERP_VOISIN, INTERP_BILINEAIRE ou INTERP_BICUBIQUE.
+ * Retour           : nouvelle image, ou NULL si les arguments sont invalides.
+ */
+Image *redimensionner(const Image *src, int nouvelle_largeur, int nouvelle_hauteur,
+                      Lot1Interp methode);
+
 #endif /* LOT1_H */
