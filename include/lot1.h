@@ -55,4 +55,11 @@ TdiStatus ecrire_ppm(const char *chemin, const Image *img);
  */
 Image *lire_image(const char *chemin);
 
+/*
+ * ecrire_image : enregistre l'image d'apres l'extension du fichier.
+ * ".pgm" -> ecrire_pgm (image 1 canal) ; ".ppm" -> ecrire_ppm (image 3 canaux).
+ * Retour : TDI_OK, ou un code d'erreur (argument, extension inconnue, E/S).
+ */
+TdiStatus ecrire_image(const char *chemin, const Image *img);
+
 #endif /* LOT1_H */

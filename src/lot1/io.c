@@ -302,3 +302,14 @@ Image *lire_image(const char *chemin)
         return lire_ppm(chemin);
     return NULL;
 }
+
+TdiStatus ecrire_image(const char *chemin, const Image *img)
+{
+    if (!chemin || !img)
+        return TDI_ERR_ARG;
+    if (extension_egale(chemin, ".pgm"))
+        return ecrire_pgm(chemin, img);
+    if (extension_egale(chemin, ".ppm"))
+        return ecrire_ppm(chemin, img);
+    return TDI_ERR_ARG;
+}
