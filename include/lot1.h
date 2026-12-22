@@ -47,4 +47,12 @@ Image *lire_ppm(const char *chemin);
  */
 TdiStatus ecrire_ppm(const char *chemin, const Image *img);
 
+/*
+ * lire_image : lit une image d'apres l'extension du fichier.
+ * ".pgm" / ".PGM" -> lire_pgm ; ".ppm" / ".PPM" -> lire_ppm.
+ * Les autres extensions (PNG, JPEG, ...) ne sont pas gerees dans ce lot.
+ * Retour : image lue, ou NULL si l'extension est inconnue ou si la lecture echoue.
+ */
+Image *lire_image(const char *chemin);
+
 #endif /* LOT1_H */

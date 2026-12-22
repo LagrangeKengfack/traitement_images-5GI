@@ -11,6 +11,7 @@
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "lot1.h"
 
 /* Passe les espaces et les commentaires pour arriver au prochain nombre utile. */
@@ -271,4 +272,33 @@ TdiStatus ecrire_ppm(const char *chemin, const Image *img)
 
     fclose(f);
     return TDI_OK;
+}
+
+/* Vrai si le chemin se termine par l'extension donnee (ex. ".pgm"), sans tenir compte de la casse. */
+static int extension_egale(const char *chemin, const char *ext)
+{
+    size_t nchemin = strlen(chemin);
+    size_t next = strlen(ext);
+    size_t i;
+
+    if (nchemin < next)
+        return 0;
+    for (i = 0; i < next; i++) {
+        unsigned char a = (unsigned char)chemin[nchemin - next + i];
+        unsigned char b = (unsigned char)ext[i];
+        if (tolower(a) != tolower(b))
+            return 0;
+    }
+    return 1;
+}
+
+Image *lire_image(const char *chemin)
+{
+    if (!chemin)
+        return NULL;
+    if (extension_egale(chemin, ".pgm"))
+        return lire_pgm(chemin);
+    if (extension_egale(chemin, ".ppm"))
+        return lire_ppm(chemin);
+    return NULL;
 }
