@@ -43,3 +43,35 @@ Image *rgb_vers_gris(const Image *src)
 
     return dst;
 }
+
+Image *extraire_canal(const Image *src, char canal)
+{
+    Image *dst;
+    int n, i, indice;
+
+    if (!src || !src->data || src->canaux != 3)
+        return NULL;
+
+    /* On ramene la lettre en majuscule pour accepter 'r', 'g' ou 'b'. */
+    if (canal >= 'a' && canal <= 'z')
+        canal = (char)(canal - 'a' + 'A');
+
+    if (canal == 'R')
+        indice = 0;
+    else if (canal == 'G')
+        indice = 1;
+    else if (canal == 'B')
+        indice = 2;
+    else
+        return NULL;
+
+    dst = image_creer(src->largeur, src->hauteur, 1);
+    if (!dst)
+        return NULL;
+
+    n = src->largeur * src->hauteur;
+    for (i = 0; i < n; i++)
+        dst->data[i] = src->data[3 * i + indice];
+
+    return dst;
+}

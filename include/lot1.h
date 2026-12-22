@@ -72,4 +72,12 @@ TdiStatus ecrire_image(const char *chemin, const Image *img);
  */
 Image *rgb_vers_gris(const Image *src);
 
+/*
+ * extraire_canal : recopie un seul canal d'une image RVB dans une image grise.
+ * src   : image 3 canaux.
+ * canal : 'R', 'G' ou 'B' (minuscules acceptees).
+ * Retour : image 1 canal, ou NULL si les arguments sont invalides.
+ */
+Image *extraire_canal(const Image *src, char canal);
+
 #endif /* LOT1_H */
