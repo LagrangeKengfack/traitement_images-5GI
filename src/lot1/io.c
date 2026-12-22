@@ -241,3 +241,34 @@ Image *lire_ppm(const char *chemin)
     fclose(f);
     return img;
 }
+
+TdiStatus ecrire_ppm(const char *chemin, const Image *img)
+{
+    FILE *f;
+    int n;
+
+    if (!chemin || !img || !img->data)
+        return TDI_ERR_ARG;
+    if (img->canaux != 3)
+        return TDI_ERR_ARG;
+    if (img->largeur <= 0 || img->hauteur <= 0)
+        return TDI_ERR_DIM;
+
+    f = fopen(chemin, "wb");
+    if (!f)
+        return TDI_ERR_IO;
+
+    if (fprintf(f, "P6\n%d %d\n255\n", img->largeur, img->hauteur) < 0) {
+        fclose(f);
+        return TDI_ERR_IO;
+    }
+
+    n = img->largeur * img->hauteur * 3;
+    if ((int)fwrite(img->data, 1, (size_t)n, f) != n) {
+        fclose(f);
+        return TDI_ERR_IO;
+    }
+
+    fclose(f);
+    return TDI_OK;
+}

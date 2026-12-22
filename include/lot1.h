@@ -39,4 +39,12 @@ TdiStatus ecrire_pgm(const char *chemin, const Image *img);
  */
 Image *lire_ppm(const char *chemin);
 
+/*
+ * ecrire_ppm : enregistre une image 3 canaux au format PPM binaire (P6).
+ * chemin : fichier a creer.
+ * img    : image RVB.
+ * Retour : TDI_OK, TDI_ERR_ARG, TDI_ERR_DIM ou TDI_ERR_IO.
+ */
+TdiStatus ecrire_ppm(const char *chemin, const Image *img);
+
 #endif /* LOT1_H */
