@@ -13,7 +13,7 @@
 
 #include <stdlib.h>
 #include <math.h>
-#include "tdi.h"
+#include "lot5.h"
 
 TdiStatus kmeans(const Image *src, Image *dst, int k, int max_iter)
 {

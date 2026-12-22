@@ -16,7 +16,7 @@
  */
 
 #include <stdlib.h>
-#include "tdi.h"
+#include "lot5.h"
 
 /* ---- Union-Find (path compression + union by rank) ---- */
 static int uf_find(int *parent, int x)

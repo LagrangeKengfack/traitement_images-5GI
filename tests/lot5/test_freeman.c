@@ -3,7 +3,7 @@
  */
 
 #include <stdlib.h>
-#include "tdi.h"
+#include "lot5.h"
 #include "tdi_test.h"
 
 /* Vérifie que tous les codes sont dans [0..7] */

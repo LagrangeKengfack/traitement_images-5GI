@@ -2,7 +2,7 @@
  * test_croissance_regions.c : tests unitaires pour croissance_regions.
  */
 
-#include "tdi.h"
+#include "lot5.h"
 #include "tdi_test.h"
 
 int main(void)

@@ -5,7 +5,7 @@
  */
 
 #include <stdlib.h>
-#include "tdi.h"
+#include "lot5.h"
 
 /* -------------------------------------------------------------------------
  * seuillage_global

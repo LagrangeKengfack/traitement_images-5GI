@@ -21,7 +21,7 @@
 
 #include <stdlib.h>
 #include <math.h>
-#include "tdi.h"
+#include "lot5.h"
 
 /* =========================================================================
  * Structures internes

@@ -2,7 +2,7 @@
  * test_seuillage.c : tests unitaires pour seuillage_global et seuillage_otsu.
  */
 
-#include "tdi.h"
+#include "lot5.h"
 #include "tdi_test.h"
 
 int main(void)

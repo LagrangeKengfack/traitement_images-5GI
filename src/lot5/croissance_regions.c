@@ -11,7 +11,7 @@
 
 #include <stdlib.h>
 #include <stdint.h>
-#include "tdi.h"
+#include "lot5.h"
 
 /* File FIFO circulaire pour le BFS */
 typedef struct {

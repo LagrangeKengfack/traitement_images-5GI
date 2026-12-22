@@ -2,7 +2,7 @@
  * test_kmeans.c : tests unitaires pour kmeans.
  */
 
-#include "tdi.h"
+#include "lot5.h"
 #include "tdi_test.h"
 
 int main(void)

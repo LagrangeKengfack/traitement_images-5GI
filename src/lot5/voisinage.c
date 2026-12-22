@@ -12,7 +12,7 @@
  *                      (sens anti-horaire depuis l'est, convention Freeman).
  */
 
-#include "tdi.h"
+#include "lot5.h"
 
 /* -------------------------------------------------------------------------
  * voisins_4 — 4-voisinage

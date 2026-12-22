@@ -2,7 +2,7 @@
  * test_voisinage.c : tests unitaires pour voisins_4 et voisins_8.
  */
 
-#include "tdi.h"
+#include "lot5.h"
 #include "tdi_test.h"
 
 /* Vérifie qu'une paire (x,y) est présente dans le tableau retourné. */

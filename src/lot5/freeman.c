@@ -28,7 +28,7 @@
  */
 
 #include <stdlib.h>
-#include "tdi.h"
+#include "lot5.h"
 
 /* Décalages pour les 8 directions Freeman */
 static const int FDX[8] = {  1,  1,  0, -1, -1, -1,  0,  1 };

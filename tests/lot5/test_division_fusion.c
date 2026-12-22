@@ -3,7 +3,7 @@
  */
 
 #include <math.h>
-#include "tdi.h"
+#include "lot5.h"
 #include "tdi_test.h"
 
 int main(void)
