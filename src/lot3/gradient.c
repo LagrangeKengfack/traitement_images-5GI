@@ -18,6 +18,12 @@ static ImageF *appliquer_masque(const Image *src, const double *masque, int t, T
         k->data[i] = masque[t * t - 1 - i];
     ImageF *g = convolution2d(src, k, bord);
     imagef_liberer(k);
+    /* Avec le poids racine(2), une zone uniforme donne un résidu d'arrondi (~1e-14) au lieu de 0. Sur une image
+       8 bits, un vrai gradient vaut au moins ~1e-4 avec ces masques : on peut ramener ces résidus à 0. */
+    if (g)
+        for (size_t i = 0; i < (size_t)g->largeur * g->hauteur; i++)
+            if (fabs(g->data[i]) < 1e-9)
+                g->data[i] = 0.0;
     return g;
 }
 

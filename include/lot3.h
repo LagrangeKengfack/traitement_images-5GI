@@ -146,6 +146,7 @@ ImageF *norme_gradient(const ImageF *gx, const ImageF *gy, int approximation);
 /*
  * direction_gradient : theta = arctan(Gy / Gx), calculée avec atan2(Gy, Gx) pour avoir le bon quadrant.
  * Résultat en radians dans [-pi, pi] ; 0 = intensité croissante vers la droite, pi/2 = vers le bas.
+ * Là où le gradient est nul (zone uniforme), la direction vaut 0 par convention.
  * Retour : image flottante, ou NULL en cas d'erreur (argument NULL, dimensions différentes).
  */
 ImageF *direction_gradient(const ImageF *gx, const ImageF *gy);
