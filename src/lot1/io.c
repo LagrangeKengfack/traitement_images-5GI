@@ -175,3 +175,69 @@ TdiStatus ecrire_pgm(const char *chemin, const Image *img)
     fclose(f);
     return TDI_OK;
 }
+
+Image *lire_ppm(const char *chemin)
+{
+    FILE *f;
+    char magique[3];
+    int largeur, hauteur, maximum;
+    Image *img;
+    int n, i;
+
+    if (!chemin)
+        return NULL;
+
+    f = fopen(chemin, "rb");
+    if (!f)
+        return NULL;
+
+    if (!lire_entete(f, magique, &largeur, &hauteur, &maximum)) {
+        fclose(f);
+        return NULL;
+    }
+
+    /* P3 = couleur texte, P6 = couleur binaire. */
+    if (!(magique[0] == 'P' && (magique[1] == '3' || magique[1] == '6') && magique[2] == '\0')) {
+        fclose(f);
+        return NULL;
+    }
+
+    img = image_creer(largeur, hauteur, 3);
+    if (!img) {
+        fclose(f);
+        return NULL;
+    }
+
+    n = largeur * hauteur * 3;
+
+    if (magique[1] == '6') {
+        int c = fgetc(f);
+        if (c == EOF || !isspace(c)) {
+            image_liberer(img);
+            fclose(f);
+            return NULL;
+        }
+        if ((int)fread(img->data, 1, (size_t)n, f) != n) {
+            image_liberer(img);
+            fclose(f);
+            return NULL;
+        }
+        if (maximum != 255) {
+            for (i = 0; i < n; i++)
+                img->data[i] = vers_octet(img->data[i], maximum);
+        }
+    } else {
+        for (i = 0; i < n; i++) {
+            int v;
+            if (!passer_blancs_et_commentaires(f) || fscanf(f, "%d", &v) != 1) {
+                image_liberer(img);
+                fclose(f);
+                return NULL;
+            }
+            img->data[i] = vers_octet(v, maximum);
+        }
+    }
+
+    fclose(f);
+    return img;
+}

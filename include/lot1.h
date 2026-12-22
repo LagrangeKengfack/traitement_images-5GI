@@ -31,4 +31,12 @@ Image *lire_pgm(const char *chemin);
  */
 TdiStatus ecrire_pgm(const char *chemin, const Image *img);
 
+/*
+ * lire_ppm : lit une image couleur au format PPM.
+ * Accepte P3 (texte) et P6 (binaire).
+ * chemin : chemin du fichier a ouvrir.
+ * Retour : image 3 canaux (R, G, B entrelaces), ou NULL en cas d'erreur.
+ */
+Image *lire_ppm(const char *chemin);
+
 #endif /* LOT1_H */
