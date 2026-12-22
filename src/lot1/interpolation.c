@@ -5,6 +5,7 @@
  * La methode la plus simple : recopier le pixel d'origine le plus proche.
  */
 
+#include <math.h>
 #include "lot1.h"
 
 /* Lit un canal en bornant les coordonnees au bord de l'image. */
@@ -98,6 +99,67 @@ Image *zoom_bilineaire(const Image *src, int facteur)
             for (c = 0; c < src->canaux; c++)
                 dst->data[(y * dst->largeur + x) * dst->canaux + c] =
                     bilineaire_canal(src, sx, sy, c);
+        }
+    }
+
+    return dst;
+}
+
+/*
+ * Noyau cubique de Keys (a = -0.5).
+ * Pour t = 0.5, on retrouve exactement la formule du cours /16.
+ */
+static double poids_cubique(double t)
+{
+    double a = -0.5;
+    double at = fabs(t);
+
+    if (at <= 1.0)
+        return (a + 2.0) * at * at * at - (a + 3.0) * at * at + 1.0;
+    if (at < 2.0)
+        return a * at * at * at - 5.0 * a * at * at + 8.0 * a * at - 4.0 * a;
+    return 0.0;
+}
+
+/* Interpolation bicubique : moyenne ponderee des 16 voisins. */
+static uint8_t bicubique_canal(const Image *src, double sx, double sy, int c)
+{
+    int x0 = (int)floor(sx);
+    int y0 = (int)floor(sy);
+    double somme = 0.0;
+    int i, j;
+
+    for (j = -1; j <= 2; j++) {
+        for (i = -1; i <= 2; i++) {
+            double wx = poids_cubique(sx - (x0 + i));
+            double wy = poids_cubique(sy - (y0 + j));
+            somme += wx * wy * lire_canal(src, x0 + i, y0 + j, c);
+        }
+    }
+    return borner_octet(somme);
+}
+
+Image *zoom_bicubique(const Image *src, int facteur)
+{
+    Image *dst;
+    int x, y, c;
+
+    if (!src || !src->data || facteur < 1)
+        return NULL;
+    if (src->canaux != 1 && src->canaux != 3)
+        return NULL;
+
+    dst = image_creer(src->largeur * facteur, src->hauteur * facteur, src->canaux);
+    if (!dst)
+        return NULL;
+
+    for (y = 0; y < dst->hauteur; y++) {
+        for (x = 0; x < dst->largeur; x++) {
+            double sx = (double)x / (double)facteur;
+            double sy = (double)y / (double)facteur;
+            for (c = 0; c < src->canaux; c++)
+                dst->data[(y * dst->largeur + x) * dst->canaux + c] =
+                    bicubique_canal(src, sx, sy, c);
         }
     }
 

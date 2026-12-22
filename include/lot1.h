@@ -155,4 +155,14 @@ Image *zoom_plus_proche_voisin(const Image *src, int facteur);
  */
 Image *zoom_bilineaire(const Image *src, int facteur);
 
+/*
+ * zoom_bicubique : agrandit l'image avec 16 pixels voisins (4x4).
+ * Pour un zoom x2, le milieu suit la formule du cours :
+ *   y = (-x_prev + 9 x_i + 9 x_suivant - x_suivant2) / 16.
+ * src     : image 1 ou 3 canaux.
+ * facteur : facteur d'agrandissement entier (>= 1).
+ * Retour  : image agrandie, ou NULL si les arguments sont invalides.
+ */
+Image *zoom_bicubique(const Image *src, int facteur);
+
 #endif /* LOT1_H */
