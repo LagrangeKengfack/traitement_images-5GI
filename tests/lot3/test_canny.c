@@ -138,6 +138,7 @@ static void test_seuillage_hysteresis(void)
     CHECK(b && b->data[2] == 255 && b->data[1] == 0);
     image_liberer(b);
     CHECK(seuillage_hysteresis(n, 10.0, 4.0) == NULL);             /* bas > haut */
+    CHECK(seuillage_hysteresis(n, NAN, 4.0) == NULL);              /* seuil non défini */
     CHECK(seuillage_hysteresis(NULL, 1.0, 2.0) == NULL);
     imagef_liberer(n);
 

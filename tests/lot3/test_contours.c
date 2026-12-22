@@ -120,7 +120,31 @@ static void test_fermer_contours(void)
     }
     image_liberer(f);
 
+    /* Contour qui touche le bord droit : le bout gauche part vers la gauche sans rien rencontrer, atteint le bord
+       de l'image et son chemin est effacé ; le bout droit n'a aucun voisin devant lui. Image inchangée. */
+    Image *b = vide(9, 5);
+    for (int x = 5; x <= 8; x++)
+        allume(b, x, 2);
+    Image *fb = fermer_contours(b, n, 50);
+    CHECK(fb && compte(fb) == 4 && px(fb, 4, 2) == 0 && px(fb, 0, 2) == 0);
+    image_liberer(fb);
+    image_liberer(b);
+
+    /* Les valeurs > 0 du contour d'entrée sont ramenées à 255. */
+    Image *gris = vide(3, 1);
+    gris->data[1] = 7;
+    ImageF *n3 = imagef_creer(3, 1);
+    Image *fg = fermer_contours(gris, n3, 1);
+    CHECK(fg && fg->data[1] == 255 && fg->data[0] == 0);
+    image_liberer(fg);
+    imagef_liberer(n3);
+    image_liberer(gris);
+
     /* Arguments invalides. */
+    Image *rvb = image_creer(9, 5, 3);
+    CHECK(extremites(rvb) == NULL);
+    CHECK(fermer_contours(rvb, n, 3) == NULL);
+    image_liberer(rvb);
     ImageF *autre = imagef_creer(3, 3);
     CHECK(fermer_contours(c, autre, 3) == NULL);
     CHECK(fermer_contours(c, n, 0) == NULL);

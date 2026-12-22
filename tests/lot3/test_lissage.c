@@ -48,9 +48,14 @@ static void test_noyau_gaussien(void)
         CHECK_NEAR(k->data[0], k->data[24], 1e-12);             /* symétrique */
         CHECK_NEAR(k->data[1 * 5 + 2], k->data[2 * 5 + 1], 1e-12);
         CHECK(k->data[12] > k->data[13] && k->data[13] > k->data[14]); /* décroît depuis le centre */
-        /* Proche du 5 x 5 entier du cours (centre 10/98, coin 1/98), à une unité près sur 98. */
-        CHECK_NEAR(k->data[12] * 98.0, 10.0, 1.0);
-        CHECK_NEAR(k->data[0] * 98.0, 1.0, 1.0);
+        /* Proche du 5 x 5 entier du cours (somme 98), à moins d'une unité près sur chaque coefficient. */
+        const double cours[25] = { 1, 2,  3, 2, 1,
+                                   2, 6,  8, 6, 2,
+                                   3, 8, 10, 8, 3,
+                                   2, 6,  8, 6, 2,
+                                   1, 2,  3, 2, 1 };
+        for (int i = 0; i < 25; i++)
+            CHECK_NEAR(k->data[i] * 98.0, cours[i], 1.0);
     }
     imagef_liberer(k);
 
