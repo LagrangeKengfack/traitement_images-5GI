@@ -98,4 +98,11 @@ Image *echantillonner(const Image *src, int facteur);
  */
 Image *quantifier(const Image *src, int k_bits);
 
+/*
+ * taille_stockage_bits : applique la formule du cours b = M x N x K.
+ * m : nombre de lignes ; n : nombre de colonnes ; k : bits par pixel.
+ * Retour : nombre de bits necessaires, ou -1 si un argument est invalide.
+ */
+long taille_stockage_bits(int m, int n, int k);
+
 #endif /* LOT1_H */

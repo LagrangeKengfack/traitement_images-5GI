@@ -139,3 +139,11 @@ Image *quantifier(const Image *src, int k_bits)
 
     return dst;
 }
+
+long taille_stockage_bits(int m, int n, int k)
+{
+    if (m <= 0 || n <= 0 || k <= 0)
+        return -1;
+    /* Cast en long pour eviter un depassement sur de grandes images. */
+    return (long)m * (long)n * (long)k;
+}
