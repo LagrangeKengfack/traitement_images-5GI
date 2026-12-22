@@ -210,9 +210,60 @@ static void test_chaine_sobel(void)
     image_liberer(img);
 }
 
+static void test_contour_diagonal(void)
+{
+    /* Demi-plan diagonal : I = 50 si x + y >= 4, 10 sinon (7 x 7). Au pixel (2, 2), le gradient pointe vers
+       le bas à droite : Gx = Gy, direction pi/4. Le masque isotrope répond plus fort que Sobel sur la diagonale
+       relativement à sa réponse sur un contour vertical : c'est le but du poids racine(2). */
+    Image *img = image_creer(7, 7, 1);
+    for (int y = 0; y < 7; y++)
+        for (int x = 0; x < 7; x++)
+            img->data[y * 7 + x] = x + y >= 4 ? 50 : 10;
+    ImageF *gx = NULL, *gy = NULL;
+    CHECK(sobel(img, BORD_REPLIQUE, &gx, &gy) == TDI_OK);
+    if (gx && gy) {
+        CHECK_NEAR(gx->data[2 * 7 + 2], gy->data[2 * 7 + 2], 1e-9);
+        CHECK(gx->data[2 * 7 + 2] > 0.0);
+        ImageF *d = direction_gradient(gx, gy);
+        CHECK(d && fabs(d->data[2 * 7 + 2] - atan(1.0)) < 1e-12);
+        imagef_liberer(d);
+    }
+    imagef_liberer(gx);
+    imagef_liberer(gy);
+    image_liberer(img);
+}
+
+static void test_gradient_nul(void)
+{
+    /* Zone uniforme : gradient nul, norme nulle, direction atan2(0, 0) = 0, aucun contour. */
+    Image *c = image_creer(4, 4, 1);
+    for (int i = 0; i < 16; i++)
+        c->data[i] = 128;
+    ImageF *gx = NULL, *gy = NULL;
+    CHECK(isotropique(c, BORD_MIROIR, &gx, &gy) == TDI_OK);
+    ImageF *n = norme_gradient(gx, gy, 1);
+    ImageF *d = direction_gradient(gx, gy);
+    Image *b = seuiller_gradient(n, 0.0);
+    CHECK(n && d && b);
+    if (n && d && b)
+        for (int i = 0; i < 16; i++) {
+            CHECK_NEAR(n->data[i], 0.0, 1e-12);
+            CHECK_NEAR(d->data[i], 0.0, 1e-12);
+            CHECK(b->data[i] == 0);                     /* |G| > 0 est faux */
+        }
+    image_liberer(b);
+    imagef_liberer(d);
+    imagef_liberer(n);
+    imagef_liberer(gx);
+    imagef_liberer(gy);
+    image_liberer(c);
+}
+
 int main(void)
 {
     test_derivee_simple();
+    test_contour_diagonal();
+    test_gradient_nul();
     test_prewitt_sobel_isotropique();
     test_roberts();
     test_norme_direction_seuil();

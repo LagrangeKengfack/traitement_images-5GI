@@ -68,6 +68,23 @@ static void test_suppression_non_maxima(void)
     imagef_liberer(s);
     imagef_liberer(dh);
     imagef_liberer(d45);
+    d45 = NULL;
+
+    /* Gradient à 135° (vers le bas à gauche) : on compare à l'anti-diagonale. */
+    const double c2[9] = { 9, 9, 3,
+                           9, 5, 9,
+                           3, 9, 9 };
+    ImageF *n4 = remplie(3, 3, c2);
+    ImageF *d135 = constante(3, 3, 3.0 * pi / 4.0);
+    s = suppression_non_maxima(n4, d135);
+    CHECK(s && s->data[4] == 5.0);
+    imagef_liberer(s);
+    s = suppression_non_maxima(n4, d45 = constante(3, 3, pi / 4.0));   /* diagonale principale : 9 > 5 */
+    CHECK(s && s->data[4] == 0.0);
+    imagef_liberer(s);
+    imagef_liberer(d45);
+    imagef_liberer(d135);
+    imagef_liberer(n4);
 
     ImageF *autre = imagef_creer(2, 2);
     CHECK(suppression_non_maxima(n3, autre) == NULL);

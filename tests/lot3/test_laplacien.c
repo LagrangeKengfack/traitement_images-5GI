@@ -95,8 +95,39 @@ static void test_passages_par_zero(void)
     CHECK(passages_par_zero(NULL, 0.0) == NULL);
 }
 
+static void test_laplacien_impulsion(void)
+{
+    /* Impulsion 10 au centre d'un 3 x 3 nul : le laplacien reproduit le masque (centre -4.10 ou -8.10). */
+    Image *imp = image_creer(3, 3, 1);
+    imp->data[4] = 10;
+    ImageF *l4 = laplacien(imp, 4, BORD_ZERO);
+    ImageF *l8 = laplacien(imp, 8, BORD_ZERO);
+    CHECK(l4 && l8);
+    if (l4 && l8) {
+        CHECK_NEAR(l4->data[4], -40.0, 1e-9);
+        CHECK_NEAR(l4->data[1], 10.0, 1e-9);
+        CHECK_NEAR(l4->data[0], 0.0, 1e-9);             /* coin : pas un voisin en 4-connexité */
+        CHECK_NEAR(l8->data[4], -80.0, 1e-9);
+        CHECK_NEAR(l8->data[0], 10.0, 1e-9);
+    }
+
+    /* Passages par zéro autour de l'impulsion : centre à -40, voisins N, S, E, O à +10. Les voisins, plus proches
+       de 0 que le centre, sont marqués ; le centre ne l'est pas. */
+    Image *z = passages_par_zero(l4, 0.0);
+    CHECK(z != NULL);
+    if (z) {
+        CHECK(z->data[1] == 255 && z->data[3] == 255 && z->data[5] == 255 && z->data[7] == 255);
+        CHECK(z->data[4] == 0 && z->data[0] == 0);
+    }
+    image_liberer(z);
+    imagef_liberer(l8);
+    imagef_liberer(l4);
+    image_liberer(imp);
+}
+
 int main(void)
 {
+    test_laplacien_impulsion();
     test_laplacien();
     test_passages_par_zero();
     return TDI_BILAN();
