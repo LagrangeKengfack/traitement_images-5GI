@@ -105,4 +105,87 @@ Image *accentuation_unsharp(const Image *src, TdiBord bord);
  */
 TdiStatus derivee_simple(const Image *src, int centree, TdiBord bord, ImageF **gx, ImageF **gy);
 
+/*
+ * roberts : gradient diagonal par les deux masques 2 x 2 du cours
+ *   G1 = [1 0 ; 0 -1] : G1(x, y) = I(x, y) - I(x + 1, y + 1) ;
+ *   G2 = [0 1 ; -1 0] : G2(x, y) = I(x + 1, y) - I(x, y + 1).
+ * g1, g2 : reçoivent deux images flottantes allouées (NULL en cas d'erreur).
+ * Retour : TDI_OK, TDI_ERR_ARG ou TDI_ERR_MEM.
+ */
+TdiStatus roberts(const Image *src, TdiBord bord, ImageF **g1, ImageF **g2);
+
+/*
+ * prewitt : masques 3 x 3 « moyenneur x dérivée »
+ *   Gx = [-1 0 1 ; -1 0 1 ; -1 0 1],  Gy = [-1 -1 -1 ; 0 0 0 ; 1 1 1].
+ * Mêmes paramètres et retours que derivee_simple.
+ */
+TdiStatus prewitt(const Image *src, TdiBord bord, ImageF **gx, ImageF **gy);
+
+/*
+ * sobel : masques 3 x 3 « gaussienne x dérivée » (poids 1-2-1)
+ *   Gx = [-1 0 1 ; -2 0 2 ; -1 0 1],  Gy = [-1 -2 -1 ; 0 0 0 ; 1 2 1].
+ * Mêmes paramètres et retours que derivee_simple.
+ */
+TdiStatus sobel(const Image *src, TdiBord bord, ImageF **gx, ImageF **gy);
+
+/*
+ * isotropique : variante de Sobel où le poids central vaut racine(2), pour que la réponse dépende moins de
+ * l'orientation du contour (Gonzalez & Woods) :
+ *   Gx = [-1 0 1 ; -r 0 r ; -1 0 1],  Gy = [-1 -r -1 ; 0 0 0 ; 1 r 1],  r = racine(2).
+ * Mêmes paramètres et retours que derivee_simple.
+ */
+TdiStatus isotropique(const Image *src, TdiBord bord, ImageF **gx, ImageF **gy);
+
+/*
+ * norme_gradient : |G| = racine(Gx^2 + Gy^2), ou son approximation |Gx| + |Gy| si approximation != 0.
+ * gx, gy : composantes du gradient, de mêmes dimensions.
+ * Retour : image flottante (>= 0), ou NULL en cas d'erreur (argument NULL, dimensions différentes).
+ */
+ImageF *norme_gradient(const ImageF *gx, const ImageF *gy, int approximation);
+
+/*
+ * direction_gradient : theta = arctan(Gy / Gx), calculée avec atan2(Gy, Gx) pour avoir le bon quadrant.
+ * Résultat en radians dans [-pi, pi] ; 0 = intensité croissante vers la droite, pi/2 = vers le bas.
+ * Retour : image flottante, ou NULL en cas d'erreur (argument NULL, dimensions différentes).
+ */
+ImageF *direction_gradient(const ImageF *gx, const ImageF *gy);
+
+/*
+ * seuiller_gradient : un pixel est un contour (255) si |G| > seuil, sinon fond (0). Ex. S = 25 ou S = 60.
+ * Retour : image binaire 1 canal, ou NULL en cas d'erreur.
+ */
+Image *seuiller_gradient(const ImageF *norme, double seuil);
+
+/* ---- Laplacien (C5) ---- */
+
+/*
+ * laplacien : dérivée seconde, nabla^2 I = d2I/dx2 + d2I/dy2, par l'un des deux masques du cours
+ *   voisinage = 4 : [0 1 0 ; 1 -4 1 ; 0 1 0] ;   voisinage = 8 : [1 1 1 ; 1 -8 1 ; 1 1 1].
+ * Retour : image flottante signée, ou NULL en cas d'erreur (voisinage autre que 4 ou 8...).
+ */
+ImageF *laplacien(const Image *src, int voisinage, TdiBord bord);
+
+/*
+ * passages_par_zero : les contours sont les passages par zéro du laplacien.
+ * Il y a passage par zéro entre deux pixels voisins (horizontaux ou verticaux) de signes strictement opposés ;
+ * on marque celui des deux dont la valeur est la plus proche de 0 (le premier en cas d'égalité). Un pixel nul
+ * dont les deux voisins opposés (gauche/droite ou haut/bas) sont de signes opposés est aussi marqué.
+ * Le saut de valeur entre les deux pixels doit dépasser seuil (0 : tous les passages ; plus grand : ignore
+ * les petites oscillations du bruit).
+ * Retour : image binaire 1 canal (255 = contour), ou NULL en cas d'erreur.
+ */
+Image *passages_par_zero(const ImageF *lap, double seuil);
+
+/* ---- Détecteur de Canny et hystérésis (C5, C7) ---- */
+
+/*
+ * suppression_non_maxima : ne garde que les maxima locaux de |G| dans la direction du gradient, pour obtenir
+ * des contours de 1 pixel. La direction est arrondie à 0, 45, 90 ou 135 degrés ; un pixel est gardé s'il est
+ * strictement plus fort que son voisin « arrière » et au moins aussi fort que son voisin « avant » (un plateau
+ * de deux pixels égaux ne garde ainsi qu'un pixel). Hors image, la norme vaut 0.
+ * norme, direction : sorties de norme_gradient et direction_gradient (mêmes dimensions).
+ * Retour : image flottante (norme conservée sur les maxima, 0 ailleurs), ou NULL en cas d'erreur.
+ */
+ImageF *suppression_non_maxima(const ImageF *norme, const ImageF *direction);
+
 #endif /* LOT3_H */
