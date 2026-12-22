@@ -136,4 +136,15 @@ TdiStatus profil_colonne(const Image *src, int x, uint8_t *profil);
 TdiStatus profil_segment(const Image *src, int x0, int y0, int x1, int y1,
                          uint8_t *profil, int *nb_points);
 
+/* ---- Interpolation et redimensionnement ---- */
+
+/*
+ * zoom_plus_proche_voisin : agrandit l'image en recopiant chaque pixel.
+ * Cours : "copie de chaque colonne et de chaque rang".
+ * src     : image 1 ou 3 canaux.
+ * facteur : facteur d'agrandissement entier (>= 1).
+ * Retour  : image de taille (largeur*facteur) x (hauteur*facteur), ou NULL.
+ */
+Image *zoom_plus_proche_voisin(const Image *src, int facteur);
+
 #endif /* LOT1_H */
