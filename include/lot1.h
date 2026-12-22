@@ -62,4 +62,14 @@ Image *lire_image(const char *chemin);
  */
 TdiStatus ecrire_image(const char *chemin, const Image *img);
 
+/* ---- Numerisation ---- */
+
+/*
+ * rgb_vers_gris : convertit une image RVB en niveaux de gris.
+ * Formule du cours (luminance) : Y = 0,299 R + 0,587 G + 0,114 B.
+ * src : image 3 canaux.
+ * Retour : image 1 canal, ou NULL si src n'est pas une image couleur valide.
+ */
+Image *rgb_vers_gris(const Image *src);
+
 #endif /* LOT1_H */
