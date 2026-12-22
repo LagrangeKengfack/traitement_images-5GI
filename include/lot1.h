@@ -80,4 +80,13 @@ Image *rgb_vers_gris(const Image *src);
  */
 Image *extraire_canal(const Image *src, char canal);
 
+/*
+ * echantillonner : reduit la resolution spatiale en gardant 1 pixel sur "facteur".
+ * Exemple : facteur = 2 sur une image 4x4 donne une image 2x2.
+ * src     : image 1 ou 3 canaux.
+ * facteur : pas d'echantillonnage (>= 1).
+ * Retour : image plus petite, ou NULL si les arguments sont invalides.
+ */
+Image *echantillonner(const Image *src, int facteur);
+
 #endif /* LOT1_H */

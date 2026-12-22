@@ -75,3 +75,36 @@ Image *extraire_canal(const Image *src, char canal)
 
     return dst;
 }
+
+Image *echantillonner(const Image *src, int facteur)
+{
+    Image *dst;
+    int nl, nh, x, y, c;
+
+    if (!src || !src->data || facteur < 1)
+        return NULL;
+    if (src->canaux != 1 && src->canaux != 3)
+        return NULL;
+
+    /* Division entiere : une image 5x5 avec facteur 2 devient 2x2. */
+    nl = src->largeur / facteur;
+    nh = src->hauteur / facteur;
+    if (nl <= 0 || nh <= 0)
+        return NULL;
+
+    dst = image_creer(nl, nh, src->canaux);
+    if (!dst)
+        return NULL;
+
+    for (y = 0; y < nh; y++) {
+        for (x = 0; x < nl; x++) {
+            for (c = 0; c < src->canaux; c++) {
+                int src_i = ((y * facteur) * src->largeur + (x * facteur)) * src->canaux + c;
+                int dst_i = (y * nl + x) * src->canaux + c;
+                dst->data[dst_i] = src->data[src_i];
+            }
+        }
+    }
+
+    return dst;
+}
