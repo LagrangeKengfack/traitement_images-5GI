@@ -116,4 +116,13 @@ long taille_stockage_bits(int m, int n, int k);
  */
 TdiStatus profil_ligne(const Image *src, int y, uint8_t *profil);
 
+/*
+ * profil_colonne : recopie les intensites de la colonne x dans le tableau profil.
+ * src    : image 1 canal.
+ * x      : indice de colonne, entre 0 et largeur-1.
+ * profil : tableau d'au moins "hauteur" cases, fourni par l'appelant.
+ * Retour : TDI_OK, TDI_ERR_ARG ou TDI_ERR_DIM.
+ */
+TdiStatus profil_colonne(const Image *src, int x, uint8_t *profil);
+
 #endif /* LOT1_H */

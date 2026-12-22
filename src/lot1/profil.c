@@ -24,3 +24,20 @@ TdiStatus profil_ligne(const Image *src, int y, uint8_t *profil)
 
     return TDI_OK;
 }
+
+TdiStatus profil_colonne(const Image *src, int x, uint8_t *profil)
+{
+    int y;
+
+    if (!src || !src->data || !profil)
+        return TDI_ERR_ARG;
+    if (src->canaux != 1)
+        return TDI_ERR_ARG;
+    if (x < 0 || x >= src->largeur)
+        return TDI_ERR_DIM;
+
+    for (y = 0; y < src->hauteur; y++)
+        profil[y] = src->data[y * src->largeur + x];
+
+    return TDI_OK;
+}
