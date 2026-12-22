@@ -60,7 +60,7 @@ Image *pad(const Image *src, int marge, TdiBord bord)
 static double somme_noyau(const ImageF *noyau)
 {
     double s = 0.0;
-    for (int i = 0; i < noyau->largeur * noyau->hauteur; i++)
+    for (size_t i = 0; i < (size_t)noyau->largeur * noyau->hauteur; i++)
         s += noyau->data[i];
     return s;
 }
@@ -94,7 +94,7 @@ ImageF *convolution2d(const Image *src, const ImageF *noyau, TdiBord bord)
                 for (int i = 0; i < kw; i++) {
                     int u = i - cx;
                     /* I(x - u, y - v), lu dans l'image agrandie (décalée de m) */
-                    acc += p->data[(size_t)(y - v + m) * p->largeur + (x - u + m)] * noyau->data[j * kw + i];
+                    acc += p->data[(size_t)(y - v + m) * p->largeur + (x - u + m)] * noyau->data[(size_t)j * kw + i];
                 }
             }
             dst->data[(size_t)y * w + x] = acc / div;
@@ -129,7 +129,7 @@ ImageF *convolution_partielle(const Image *src, const ImageF *noyau)
                     int sx = x - (i - cx);
                     if (sx < 0 || sx >= w)
                         continue;
-                    double k = noyau->data[j * kw + i];
+                    double k = noyau->data[(size_t)j * kw + i];
                     acc += src->data[(size_t)sy * w + sx] * k;
                     s += k;
                 }
@@ -151,7 +151,7 @@ Image *lot3_vers_image(const ImageF *f)
         return NULL;
     for (size_t i = 0; i < (size_t)f->largeur * f->hauteur; i++) {
         double v = f->data[i];
-        dst->data[i] = v <= 0.0 ? 0 : v >= 255.0 ? 255 : (uint8_t)floor(v + 0.5);
+        dst->data[i] = !(v > 0.0) ? 0 : v >= 255.0 ? 255 : (uint8_t)floor(v + 0.5); /* NaN -> 0 */
     }
     return dst;
 }

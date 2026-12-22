@@ -11,8 +11,8 @@ ImageF *noyau_moyenneur(int n)
     ImageF *k = imagef_creer(n, n);
     if (!k)
         return NULL;
-    for (int i = 0; i < n * n; i++)
-        k->data[i] = 1.0 / (n * n);
+    for (size_t i = 0; i < (size_t)n * n; i++)
+        k->data[i] = 1.0 / ((double)n * n);
     return k;
 }
 
@@ -48,11 +48,11 @@ ImageF *noyau_gaussien(int taille, double sigma)
         for (int i = 0; i < taille; i++) {
             double x = i - r, y = j - r;
             double g = exp(-(x * x + y * y) / (2.0 * sigma * sigma));
-            k->data[j * taille + i] = g;
+            k->data[(size_t)j * taille + i] = g;
             s += g;
         }
     }
-    for (int i = 0; i < taille * taille; i++)
+    for (size_t i = 0; i < (size_t)taille * taille; i++)
         k->data[i] /= s;                        /* somme des coefficients = 1 */
     return k;
 }
