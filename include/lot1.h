@@ -23,4 +23,12 @@
  */
 Image *lire_pgm(const char *chemin);
 
+/*
+ * ecrire_pgm : enregistre une image 1 canal au format PGM binaire (P5).
+ * chemin : fichier a creer (ecrase s'il existe deja).
+ * img    : image en niveaux de gris.
+ * Retour : TDI_OK, TDI_ERR_ARG ou TDI_ERR_IO.
+ */
+TdiStatus ecrire_pgm(const char *chemin, const Image *img);
+
 #endif /* LOT1_H */
