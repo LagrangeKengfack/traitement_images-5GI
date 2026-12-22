@@ -189,4 +189,46 @@ Image *passages_par_zero(const ImageF *lap, double seuil);
  */
 ImageF *suppression_non_maxima(const ImageF *norme, const ImageF *direction);
 
+/*
+ * seuillage_hysteresis : seuillage à deux seuils.
+ *   (1) les pixels de norme > seuil_haut sont des contours sûrs ;
+ *   (2) on y ajoute, de proche en proche, les pixels de norme > seuil_bas connectés (8-connexité) à un contour.
+ * Un pixel faible isolé (non relié à un pixel fort) est donc éliminé.
+ * norme      : en général la sortie de suppression_non_maxima ; seuil_bas <= seuil_haut.
+ * Retour     : image binaire 1 canal (255 = contour), ou NULL en cas d'erreur.
+ */
+Image *seuillage_hysteresis(const ImageF *norme, double seuil_bas, double seuil_haut);
+
+/*
+ * canny : détecteur de contours de Canny, chaîne complète :
+ *   (1) lissage gaussien (noyau de taille 2 ceil(3 sigma) + 1) ; (2) gradient de Sobel, norme et direction ;
+ *   (3) suppression_non_maxima ; (4) seuillage_hysteresis(seuil_bas, seuil_haut).
+ * Les bords sont traités en miroir à chaque étape.
+ * src : image 1 canal ; sigma : écart-type du lissage (> 0) ; seuils appliqués à la norme de Sobel.
+ * Retour : image binaire 1 canal de contours fins (255), ou NULL en cas d'erreur.
+ */
+Image *canny(const Image *src, double sigma, double seuil_bas, double seuil_haut);
+
+/* ---- Post-traitement des contours (C7) ---- */
+
+/*
+ * extremites : détecte les extrémités d'un contour de 1 pixel d'épaisseur (point de départ de la fermeture).
+ * Un pixel de contour est une extrémité s'il a 1 ou 2 voisins de contour (8-connexité) et que ces voisins
+ * forment un seul arc autour de lui (2 voisins côte à côte : contour « en escalier »). Un pixel isolé n'en est pas.
+ * contours : image binaire 1 canal (contour = pixel > 0).
+ * Retour   : image binaire 1 canal (255 = extrémité), ou NULL en cas d'erreur.
+ */
+Image *extremites(const Image *contours);
+
+/*
+ * fermer_contours : relie les extrémités des contours par le chemin de gradient le plus fort.
+ * Depuis chaque extrémité, on avance à l'opposé du contour existant ; à chaque pas, parmi les 3 voisins situés
+ * devant (direction courante et ses deux voisines à 45°), on rejoint un contour s'il y en a un, sinon on avance
+ * sur celui de plus forte norme. Le chemin ajouté a 1 pixel d'épaisseur. S'il n'a rejoint aucun contour après
+ * longueur_max pixels (ou au bord de l'image), il est effacé.
+ * contours     : image binaire 1 canal ; norme : norme du gradient, mêmes dimensions ; longueur_max >= 1.
+ * Retour       : image binaire 1 canal (255 = contour, fermetures comprises), ou NULL en cas d'erreur.
+ */
+Image *fermer_contours(const Image *contours, const ImageF *norme, int longueur_max);
+
 #endif /* LOT3_H */

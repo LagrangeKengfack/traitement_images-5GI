@@ -118,9 +118,106 @@ static void test_non_maxima_sur_front(void)
     image_liberer(img);
 }
 
+static void test_seuillage_hysteresis(void)
+{
+    /* [0 5 12 5 3 5 0], seuils 4 et 10 : 12 est sûr ; ses voisins à 5 (> 4) s'y ajoutent ; 3 arrête la
+       propagation ; le 5 de droite, faible et non relié à un pixel fort, est éliminé. */
+    const double v[7] = { 0, 5, 12, 5, 3, 5, 0 };
+    ImageF *n = remplie(7, 1, v);
+    Image *b = seuillage_hysteresis(n, 4.0, 10.0);
+    CHECK(b != NULL && b->canaux == 1);
+    if (b) {
+        const uint8_t attendu[7] = { 0, 255, 255, 255, 0, 0, 0 };
+        for (int i = 0; i < 7; i++)
+            CHECK(b->data[i] == attendu[i]);
+    }
+    image_liberer(b);
+
+    /* Seuils égaux : simple seuillage. */
+    b = seuillage_hysteresis(n, 10.0, 10.0);
+    CHECK(b && b->data[2] == 255 && b->data[1] == 0);
+    image_liberer(b);
+    CHECK(seuillage_hysteresis(n, 10.0, 4.0) == NULL);             /* bas > haut */
+    CHECK(seuillage_hysteresis(NULL, 1.0, 2.0) == NULL);
+    imagef_liberer(n);
+
+    /* Propagation en 8-connexité, y compris en diagonale, sur une chaîne de pixels faibles. */
+    const double c[16] = { 20, 0, 0, 0,
+                            0, 5, 0, 0,
+                            0, 0, 5, 0,
+                            0, 0, 0, 5 };
+    ImageF *nd = remplie(4, 4, c);
+    b = seuillage_hysteresis(nd, 4.0, 10.0);
+    CHECK(b && b->data[0] == 255 && b->data[5] == 255 && b->data[10] == 255 && b->data[15] == 255);
+    CHECK(b && b->data[1] == 0);
+    image_liberer(b);
+    imagef_liberer(nd);
+}
+
+/* Carré clair (200) de côtés x, y dans [5, 10] sur fond sombre (20), image 16 x 16. */
+static Image *carre(void)
+{
+    Image *img = image_creer(16, 16, 1);
+    for (int y = 0; y < 16; y++)
+        for (int x = 0; x < 16; x++)
+            img->data[y * 16 + x] = (x >= 5 && x <= 10 && y >= 5 && y <= 10) ? 200 : 20;
+    return img;
+}
+
+static void test_canny(void)
+{
+    Image *img = carre();
+    Image *c = canny(img, 1.0, 50.0, 150.0);
+    CHECK(c != NULL && c->largeur == 16 && c->hauteur == 16 && c->canaux == 1);
+    if (c) {
+        int total = 0, loin = 0, haut = 0, bas = 0, gauche = 0, droite = 0;
+        for (int y = 0; y < 16; y++)
+            for (int x = 0; x < 16; x++) {
+                if (!c->data[y * 16 + x])
+                    continue;
+                CHECK(c->data[y * 16 + x] == 255);
+                total++;
+                /* Tout contour est à 1 pixel au plus du bord du carré (entre x = 4,5 et 10,11...). */
+                int pres_x = (x >= 4 && x <= 5) || (x >= 10 && x <= 11);
+                int pres_y = (y >= 4 && y <= 5) || (y >= 10 && y <= 11);
+                int dans = x >= 4 && x <= 11 && y >= 4 && y <= 11;
+                if (!dans || !(pres_x || pres_y))
+                    loin++;
+                if (y <= 5 && x >= 6 && x <= 9) haut++;
+                if (y >= 10 && x >= 6 && x <= 9) bas++;
+                if (x <= 5 && y >= 6 && y <= 9) gauche++;
+                if (x >= 10 && y >= 6 && y <= 9) droite++;
+            }
+        CHECK(loin == 0);
+        CHECK(haut > 0 && bas > 0 && gauche > 0 && droite > 0);   /* les 4 côtés sont détectés */
+        CHECK(total <= 32);                                        /* contours fins : ~ périmètre (24) */
+        CHECK(c->data[8 * 16 + 8] == 0 && c->data[0] == 0);        /* ni l'intérieur, ni le fond */
+    }
+    image_liberer(c);
+
+    /* Image uniforme : aucun contour. */
+    Image *u = image_creer(10, 10, 1);
+    for (int i = 0; i < 100; i++)
+        u->data[i] = 90;
+    Image *cu = canny(u, 1.4, 10.0, 30.0);
+    CHECK(cu != NULL);
+    if (cu)
+        for (int i = 0; i < 100; i++)
+            CHECK(cu->data[i] == 0);
+    image_liberer(cu);
+    image_liberer(u);
+
+    CHECK(canny(img, 0.0, 10.0, 20.0) == NULL);
+    CHECK(canny(img, 1.0, 30.0, 20.0) == NULL);
+    CHECK(canny(NULL, 1.0, 10.0, 20.0) == NULL);
+    image_liberer(img);
+}
+
 int main(void)
 {
     test_suppression_non_maxima();
     test_non_maxima_sur_front();
+    test_seuillage_hysteresis();
+    test_canny();
     return TDI_BILAN();
 }
