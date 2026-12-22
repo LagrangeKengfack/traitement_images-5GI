@@ -108,3 +108,34 @@ Image *echantillonner(const Image *src, int facteur)
 
     return dst;
 }
+
+Image *quantifier(const Image *src, int k_bits)
+{
+    Image *dst;
+    int n, i, niveaux, max_niveau;
+
+    if (!src || !src->data)
+        return NULL;
+    if (src->canaux != 1 && src->canaux != 3)
+        return NULL;
+    if (k_bits < 1 || k_bits > 8)
+        return NULL;
+
+    dst = image_creer(src->largeur, src->hauteur, src->canaux);
+    if (!dst)
+        return NULL;
+
+    /* L = 2^k : 1 bit -> 2 niveaux, 8 bits -> 256 niveaux (image inchangee). */
+    niveaux = 1 << k_bits;
+    max_niveau = niveaux - 1;
+    n = src->largeur * src->hauteur * src->canaux;
+
+    for (i = 0; i < n; i++) {
+        int pixel = src->data[i];
+        /* On place le pixel sur le niveau le plus proche, puis on le ramene dans 0..255. */
+        int niveau = (pixel * max_niveau + 127) / 255;
+        dst->data[i] = (uint8_t)((niveau * 255 + max_niveau / 2) / max_niveau);
+    }
+
+    return dst;
+}

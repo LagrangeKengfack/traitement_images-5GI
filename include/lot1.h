@@ -89,4 +89,13 @@ Image *extraire_canal(const Image *src, char canal);
  */
 Image *echantillonner(const Image *src, int facteur);
 
+/*
+ * quantifier : reduit la resolution tonale a L = 2^k_bits niveaux.
+ * Exemple : k_bits = 1 ne garde que 2 niveaux (noir et blanc).
+ * src    : image 1 ou 3 canaux.
+ * k_bits : nombre de bits par canal, entre 1 et 8.
+ * Retour : image quantifiee, ou NULL si les arguments sont invalides.
+ */
+Image *quantifier(const Image *src, int k_bits);
+
 #endif /* LOT1_H */
