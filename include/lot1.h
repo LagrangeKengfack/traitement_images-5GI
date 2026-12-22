@@ -105,4 +105,15 @@ Image *quantifier(const Image *src, int k_bits);
  */
 long taille_stockage_bits(int m, int n, int k);
 
+/* ---- Profils d'intensite ---- */
+
+/*
+ * profil_ligne : recopie les intensites de la ligne y dans le tableau profil.
+ * src    : image 1 canal.
+ * y      : indice de ligne, entre 0 et hauteur-1.
+ * profil : tableau d'au moins "largeur" cases, fourni par l'appelant.
+ * Retour : TDI_OK, TDI_ERR_ARG ou TDI_ERR_DIM.
+ */
+TdiStatus profil_ligne(const Image *src, int y, uint8_t *profil);
+
 #endif /* LOT1_H */
