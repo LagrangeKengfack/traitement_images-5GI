@@ -99,4 +99,79 @@ Image *egalisation(const Image *img);
  */
 Image *egalisation_locale(const Image *img, int taille_fenetre, TdiBord bord);
 
+/* -------------------------------------------------------------------------- */
+/* Statistiques (chapitre 2)                                                  */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Calcule la luminance (brillance) de l'image (cours C2 d.4) :
+ *   Moyenne de tous les niveaux de l'image.
+ *
+ * Paramètres :
+ *   img : image source valide (1 ou 3 canaux).
+ *
+ * Retour :
+ *   Moyenne dans [0, 255], ou -1.0 si l'image est invalide.
+ */
+double luminance(const Image *img);
+
+/*
+ * Calcule le contraste par écart-type des niveaux de gris (cours C2 d.5) :
+ *   C = sqrt( (1 / N) * somme (f(x, y) - Moy)^2 ).
+ *
+ * Paramètres :
+ *   img : image source valide (1 ou 3 canaux).
+ *
+ * Retour :
+ *   Écart-type (>= 0.0), ou -1.0 si l'image est invalide.
+ */
+double contraste_ecart_type(const Image *img);
+
+/*
+ * Calcule le contraste par variation entre niveaux min et max (cours C2 d.5) :
+ *   C = (max - min) / (max + min).
+ * Retourne 0.0 si l'image est entièrement noire (max + min == 0).
+ *
+ * Paramètres :
+ *   img : image source valide (1 ou 3 canaux).
+ *
+ * Retour :
+ *   Contraste dans [0, 1], ou -1.0 si l'image est invalide.
+ */
+double contraste_min_max(const Image *img);
+
+/*
+ * Calcule la dynamique de l'image (cours C2 d.3, d.18) :
+ *   Dynamique = [valeur_min, valeur_max].
+ *
+ * Paramètres :
+ *   img        : image source valide (1 ou 3 canaux).
+ *   valeur_min : pointeur de sortie recevant la valeur minimale.
+ *   valeur_max : pointeur de sortie recevant la valeur maximale.
+ *
+ * Retour :
+ *   TDI_OK en cas de succès, TDI_ERR_ARG si un pointeur est NULL,
+ *   TDI_ERR_DIM si les dimensions ou le nombre de canaux sont invalides.
+ */
+TdiStatus dynamique(const Image *img, uint8_t *valeur_min, uint8_t *valeur_max);
+
+/* -------------------------------------------------------------------------- */
+/* Transformations ponctuelles (chapitre 2)                                   */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Applique une table de correspondance (LUT) à l'image (cours C2 d.11) :
+ *   I'(i, j) = LUT[I(i, j)].
+ * Sur une image couleur (3 canaux), la LUT est appliquée à chaque canal.
+ *
+ * Paramètres :
+ *   img : image source valide (1 ou 3 canaux).
+ *   lut : table de correspondance de taille TDI_NIVEAUX_GRIS.
+ *
+ * Retour :
+ *   Nouvelle image allouée de mêmes dimensions et nombre de canaux (à libérer
+ *   avec image_liberer), ou NULL en cas d'erreur.
+ */
+Image *appliquer_lut(const Image *img, const uint8_t lut[TDI_NIVEAUX_GRIS]);
+
 #endif /* LOT2_H */
